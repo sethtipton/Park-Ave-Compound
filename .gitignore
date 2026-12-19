@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.local/
+.env*
+public/
+*.glb
+*.blend*
+*.log
+.DS_Store

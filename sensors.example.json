@@ -1,0 +1,5 @@
+[
+  {"label":"Indoor","id":"sensor.example_temperature"},
+  {"label":"Humidity","id":"sensor.example_humidity"},
+  {"label":"Outside","id":"sensor.example_outdoor_temperature"}
+]
