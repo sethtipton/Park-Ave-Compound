@@ -6,7 +6,7 @@ One local viewer with independent home profiles. Only 447 at Park Avenue has rea
 
 Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `npm ci` once after cloning.
 
-- `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.32_447_Christmas.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
+- `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.33_447_Birthday.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
 
 - `npm run ferguson` starts a separate [sample viewer](http://127.0.0.1:8113/) with a generated house, one camera and an empty calendar. First launch uses Blender in the background to generate the sample. No property source or Home Assistant connection is used.
@@ -46,14 +46,15 @@ The adapter uses the official [WebSocket API](https://developers.home-assistant.
 
 ## Curated scenes
 
-Choose **Automatic** in the Scene menu to use today's New York date. **Original** removes all additions. A manual choice stays selected in this browser until changed. In development, use **Preview** under Automatic to try October 31 or December 25. **Today** or reloading clears the test date. The date affects only scene selection. Choose **Day** or **Night** beneath the scene menu. The browser remembers lighting across scenes, yard views and reloads. Night simulates warm windows independently of live readings and physical lights.
+Choose **Automatic** in the Scene menu to use today's New York date. **Original** removes all additions. A manual choice stays selected in this browser until changed. In development, use **Preview** under Automatic to try October 31 or December 25. **Today** or reloading clears the test date. The date affects only scene selection. Choose **Day** or **Night** for a reversible 6.5-second transition. **Auto** appears on sites with solar coordinates and the model's +X bearing. It computes approximate solar altitude and direction from UTC every 30 seconds, independently of the scene preview date. Below twilight the key light becomes simulated moonlight. The browser remembers lighting across scenes, yard views and reloads. Night simulates warm windows independently of live readings and physical lights.
 
 ### Edit and export
 
-1. In the saved v1.32 working file choose **Scene** in Blender's top bar. In the adjacent view-layer menu choose **447 | Christmas**, **447 | Halloween** or **ViewLayer** for the original. Hover over the 3D view and press Z, then click Rendered. For F12, temporarily enable **Use for Rendering** for the preview layer. Leave it disabled during normal work.
+1. In the saved v1.33 working file choose **Scene** in Blender's top bar. In the adjacent view-layer menu choose **447 | Birthday**, **447 | Christmas**, **447 | Halloween** or **ViewLayer** for the original. Hover over the 3D view and press Z, then click Rendered. For F12, temporarily enable **Use for Rendering** for the preview layer. Leave it disabled during normal work.
 2. Edit the variant collection and save. For a new version, set `BLENDER_SOURCE` to its absolute path as above. Register the filename in [profiles/park-ave/scenes.json](profiles/park-ave/scenes.json) before running the named exporter. From this directory run just the desired command.
 
    ```sh
+   npm run scene -- Birthday
    npm run scene -- Christmas
    npm run scene -- Halloween
    ```
@@ -67,3 +68,17 @@ Choose **Automatic** in the Scene menu to use today's New York date. **Original*
 - For a replacement, add `replaces_twin_id` to its mesh or parent with the original object's placement UUID. Exclude that original in the preview layer only. The loader matches the first part of each compound placement key, so a replacement hides every component of that instance. It restores prior visibility on removal. An unresolved target or failed fetch leaves the base visible.
 - Use a separate emissive material for each independently adjustable channel. Give it a stable `emission_channel` string and link the object's `emission_material_id` to the material UUID. GLB extras retain these values. No live dimmer or flicker logic is included.
 - In the calendar set `asset` to a unique lower-case filename such as `pride.glb`. Omit it for placeholders. Use inclusive `MM-DD` start and end, or a personal `date` with optional integer `daysBefore`. Leave unknown dates null. The special `thanksgivingWeek` rule covers Monday through Sunday around the fourth Thursday in November. Automatic chooses the first available match by personal, holiday, then season priority. File order breaks ties. With no match the original appears. The selector lists only entries with an asset filename.
+
+## Birthday and animation
+
+Choose **Birthday**, **Remy's birthday** or **Ellis's birthday** manually. All use one birthday.glb. In the site's calendar set `collection` to `Birthday` for aliases. Set `person`, optional numeric `age`, three hex `colors` and optional `date` in MM-DD format. Omit age unless known. Keep personal dates in the private calendar. Restart after editing. The GLB contains a blank cloth mesh. The browser draws the words at runtime.
+
+[season.ts](src/season.ts) loads one variant, reverses the previous effect and restores its original placements before mounting the next. [decor.ts](src/decor.ts) reads exported Blender properties. Put the pivot at the anchor and set the root object's string property `role`. Use `grow` for a small overshoot, `fade` for opacity, `balloon` for tethered rise and sway, `banner` for a top-anchored UV mesh, and `lantern` for flickering emissive parts and a small point light. Give each animated flame its own material. A numeric `delay` from 0 to 0.4 staggers growth. Materials tagged with integer `palette` 0–2 take the event colors. A replacement root uses its planting pivot and `replaces_twin_id`.
+
+For C9 arrays keep `bulb_spacing_inches`, a constant-offset Array modifier and `emission_material_id` on each root. Re-export Christmas after changes. The exporter reads the array count and step. One strip texture per run drives emission and small additive halos. No bulb casts a separate light. Day/night and scene motion use the demand render loop. Candles and balloons wake it periodically. Reduced motion snaps to the end state and stops those ambient updates.
+
+## Optional exterior fixture
+
+No exterior entity was identified in the connected installation. The Park Avenue profile associates fixture `447.front-door.01` with the opal diffuser's material and object UUIDs and the local light position in GLB meters. To enable it after confirming the physical circuit, create `.local/park-ave/lights.json` as a JSON array of records with fields `fixture` (that logical ID), `id` (verified light or switch entity) and `label` (unique display name). Restart the local server. Do not put the entity ID in the tracked site profile.
+
+The existing subscription carries the confirmed state, brightness and RGB when supplied. Unknown, unavailable and disconnected states produce no light. Night mode only simulates the windows, sky and ambient lighting. It cannot switch the sconce on. A missing map leaves the fixture unconnected.

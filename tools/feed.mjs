@@ -1,10 +1,21 @@
 // The only upstream requests are authentication, one filtered subscription and heartbeats.
+export function fixtureRow({label,fixture},current,status){
+  const state=status==='Live'?current?.s:null
+  const attrs=current?.a??{}
+  const on=state==='on'
+  const rgb=attrs.rgb_color
+  const row={label,fixture,value:on?'On':state==='off'?'Off':'Unavailable',
+    level:on?Math.min(255,Math.max(0,attrs.brightness??255))/255:0}
+  if(on&&Array.isArray(rgb)&&rgb.length===3&&rgb.every(n=>Number.isFinite(n)&&n>=0&&n<=255))row.rgb=rgb
+  return row
+}
 export function feed({url,token,sensors}, publish, Socket=WebSocket) {
   const states=new Map()
   let socket, timer, watchdog, heartbeat, stopped=false, delay=1000
   function send(status){
-    const rows=sensors.map(({label,id})=>{
+    const rows=sensors.map(({label,id,fixture})=>{
       const current=states.get(id)
+      if(fixture)return fixtureRow({label,fixture},current,status)
       const weather=id.startsWith('weather.')
       const attrs=current?.a ?? {}
       const unit=weather ? attrs.temperature_unit : attrs.unit_of_measurement

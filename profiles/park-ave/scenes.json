@@ -1,7 +1,8 @@
 [
+  {"name":"Birthday", "priority":"personal", "asset":"birthday.glb", "date":null, "colors":["#068884","#f2685a","#ffbc43"]},
   {"name":"Anniversary",      "priority":"personal", "date":null},
-  {"name":"Remy's birthday",  "priority":"personal", "date":null, "daysBefore":0},
-  {"name":"Ellis's birthday", "priority":"personal", "date":null, "daysBefore":0},
+  {"name":"Remy's birthday", "asset":"birthday.glb", "collection":"Birthday", "person":"Remy", "colors":["#347ac2", "#e75f4a", "#f9c558"],  "priority":"personal", "date":null, "daysBefore":0},
+  {"name":"Ellis's birthday", "asset":"birthday.glb", "collection":"Birthday", "person":"Ellis", "colors":["#8357af", "#10afa1", "#f4a853"], "priority":"personal", "date":null, "daysBefore":0},
 
   {"name":"Valentine's Day",  "priority":"holiday", "start":"02-07", "end":"02-14"},
   {"name":"Independence Day", "priority":"holiday", "start":"07-01", "end":"07-05"},

@@ -26,6 +26,11 @@ for obj in assets:
         power = light.energy
         light.animation_data_clear()
         light.energy = power * .0254**2
+    if obj.get('bulb_spacing_inches'):
+        array = next(m for m in obj.modifiers if m.type=='ARRAY')
+        x,y,z = array.constant_offset_displace
+        obj['step_xyz'] = [x,z,-y]
+        obj['bulbs'] = array.count
     obj.select_set(True)
 layer.update()
 assert bpy.ops.export_scene.gltf(filepath=str(temp),use_selection=True,use_active_scene=True,

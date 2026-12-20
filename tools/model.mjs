@@ -20,7 +20,7 @@ if(sample){
   const name=process.argv.slice(3).join(' ').toLowerCase()
   const scene=display.calendar.find(s=>s.name.toLowerCase()===name)
   if(!scene?.asset || !/^[a-z0-9_-]+\.glb$/.test(scene.asset)) throw Error('Use npm run scene -- <registered name> with a .glb asset in scenes.json')
-  args.push(resolve('tools/scene.py'),'--',(variantPrefix ?? '')+scene.name,resolve(assets,'scenes',scene.asset))
+  args.push(resolve('tools/scene.py'),'--',(variantPrefix ?? '')+(scene.collection ?? scene.name),resolve(assets,'scenes',scene.asset))
 }else args.push(resolve('tools/export.py'),'--',dest)
 const result=spawnSync(blender,args,{stdio:'inherit'})
 if(result.error) throw result.error

@@ -9,7 +9,7 @@ const available = calendar.filter(entry => entry.asset)
 const resolveScene = (mode,iso,entries=calendar) => resolve(mode,iso,entries)
 
 test('inclusive annual scenes, empty placeholders and manual overrides',()=>{
-  assert.deepEqual(available.map(e=>e.name),['Halloween','Christmas'])
+  assert.deepEqual(available.map(e=>e.name),['Birthday',"Remy's birthday","Ellis's birthday",'Halloween','Christmas'])
   for(const [iso,expected] of Object.entries({
     '2025-10-14':undefined,'2025-10-15':'Halloween','2026-10-31':'Halloween',
     '2026-11-01':undefined,'2026-02-14':undefined,'2024-12-01':'Christmas',
@@ -80,5 +80,21 @@ test('a private schedule replaces only the selected home calendar',async()=>{
     assert.equal(pick('park-ave').name,'Christmas')
   } finally {
     rmSync(root,{recursive:true})
+  }
+})
+
+import {sunAt} from '../src/sun.ts'
+test('Kent sun agrees with both calibrated noon studies',()=>{
+  const {solar}=loadSite('park-ave',null).display
+  for(const [stamp,elevation] of [['2026-06-21T16:00Z',64.6],['2026-12-21T17:00Z',25.2]]){
+    assert.ok(Math.abs(sunAt(new Date(stamp),solar).elevation-elevation)<.2)
+  }
+})
+test('one birthday GLB with independent manual previews, no assumed age or dates',()=>{
+  for(const name of ['Birthday',"Remy's birthday","Ellis's birthday"]){
+    const event=resolveScene(name,'2026-01-01')
+    assert.equal(event.asset,'birthday.glb')
+    assert.equal(event.date,null)
+    assert.equal(event.age,undefined)
   }
 })

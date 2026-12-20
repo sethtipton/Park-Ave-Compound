@@ -1,6 +1,9 @@
 import { Component, Suspense, useEffect, useMemo, useState, useLayoutEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Canvas, useLoader, useThree } from '@react-three/fiber'
+import {Sky} from './sky'
+import type {Solar} from './sun'
+import {Lamp,type Reading,type Fixture} from './fixture'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { AgXToneMapping, Mesh, MeshStandardMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -11,16 +14,15 @@ import './style.css'
 type View = {x:number, z:number, grade:number, aimX:number, aimY:number, aimZ:number}
 declare const __SITE__: {
   id:string, title:string, model:string, views:Record<string,View>,
-  calendar:Entry[], timeZone:string, readingsLabel:string|null
+  solar?:Solar, fixtures?:Fixture[], calendar:Entry[], timeZone:string, readingsLabel:string|null
 }
 const site = __SITE__
 document.title = 'Digital Twin · ' + site.title
 const {today,nextMidnight} = siteClock(site.timeZone)
 const available = site.calendar.filter(entry => entry.asset)
 
-function Compound({night, asset, report}: {night:boolean, asset?:string, report:(message:string)=>void}) {
+function Compound({env, entry, rows, report}: {env:{dark:number}, entry?:Entry, rows:Reading[], report:(message:string)=>void}) {
   const {scene} = useLoader(GLTFLoader, '/' + site.model)
-  const invalidate = useThree(state => state.invalidate)
   const glazing = useMemo(() => {
     const windows = new Set<MeshStandardMaterial>()
     scene.traverse(part => {
@@ -43,13 +45,16 @@ function Compound({night, asset, report}: {night:boolean, asset?:string, report:
     })
     return windows
   }, [scene])
-  useLayoutEffect(() => {
-    // Visual preview only, independent of device states.
-    for (const material of glazing) material.emissive.set(night ? 0xffbf80 : 0x000000)
-    invalidate()
-  }, [glazing,night,invalidate])
-  useSeason(scene, asset, report)
-  return <primitive object={scene} />
+  useFrame(()=>{
+    for(const mat of glazing)mat.emissive.set(0xffbf80).multiplyScalar(env.dark)
+  })
+  useSeason(scene,entry,report,env)
+  return <><primitive object={scene} />
+    {site.fixtures?.map(spec=>{
+      const reading=rows.find(row=>row.fixture===spec.id)
+      return reading && <Lamp key={spec.id} base={scene} spec={spec} reading={reading}/>
+    })}
+  </>
 }
 
 // GLB coordinates are meters, Y up. Use the walking surface at each viewpoint.
@@ -89,15 +94,19 @@ class ModelBoundary extends Component<{children: ReactNode}> {
   }
 }
 
-type Snapshot = {status: string, rows: {label: string, value: string, unit?: string}[]}
-function Readings() {
+type Snapshot = {status: string, rows:Reading[]}
+function useReadings() {
   const [snapshot, set] = useState<Snapshot>({status:'Connecting',rows:[]})
   useEffect(() => {
+    if(!site.readingsLabel)return
     const stream = new EventSource('/readings')
     stream.onmessage = event => set(JSON.parse(event.data))
-    stream.onerror = () => set(old => ({status:'Disconnected', rows:old.rows.map(({label})=>({label,value:'—'}))}))
+    stream.onerror = () => set(old => ({status:'Disconnected', rows:old.rows.map(({label,fixture})=>({label,fixture,value:'—'}))}))
     return () => stream.close()
   }, [])
+  return snapshot
+}
+function Readings({snapshot}:{snapshot:Snapshot}){
   return <aside aria-label={site.readingsLabel + ' Home Assistant readings'}>
     <header><b>{site.readingsLabel}</b><span data-live={snapshot.status==='Live'}>{snapshot.status}</span></header>
     <dl>{snapshot.rows.map(({label,value,unit}) =>
@@ -110,9 +119,15 @@ const modes = ['Automatic', 'Original', ...available.map(entry => entry.name)]
 const modeKey = site.id + '.scene'
 const lightingKey = site.id + '.lighting'
 function App() {
-  const [night, setNight] = useState(() => {
-    try { return localStorage.getItem(lightingKey) === 'Night' }
-    catch { return false }
+  const snapshot=useReadings()
+  const env=useMemo(()=>({dark:0}),[])
+  const options=site.solar?['Day','Auto','Night']:['Day','Night']
+  const [lighting,setLighting]=useState(()=>{
+    try{
+      const saved=localStorage.getItem(lightingKey)
+      if(saved&&options.includes(saved))return saved
+    }catch{}
+    return 'Day'
   })
   const [mode, setMode] = useState(() => {
     try {
@@ -147,17 +162,12 @@ function App() {
     <ModelBoundary>
       <Canvas shadows frameloop="demand" dpr={[1,1.5]} camera={{fov:36,near:.13,far:650}}
         gl={{antialias:true, toneMapping:AgXToneMapping, toneMappingExposure:1.16}}>
-        <color attach="background" args={[night ? '#182942' : '#d3dee5']} />
-        <hemisphereLight args={night ? [0x94baff,0x726e89,.34] : [0xddebff,0xffe9ce,1.65]} />
-        <directionalLight castShadow color={night ? '#b2ceff' : '#fff0d6'} intensity={night ? .38 : 3.1} position={[-34,49,26]}
-          shadow-mapSize={[2048,2048]} shadow-camera-left={-48} shadow-camera-right={48}
-          shadow-camera-top={48} shadow-camera-bottom={-48} shadow-camera-far={150}
-          shadow-bias={-.00028} shadow-normalBias={.014}/>
+        <Sky mode={lighting} solar={site.solar} environment={env}/>
         <Orbit view={view} />
-        <Suspense fallback={null}><Compound night={night} asset={active?.asset} report={report} /></Suspense>
+        <Suspense fallback={null}><Compound env={env} entry={active} rows={snapshot.rows} report={report} /></Suspense>
       </Canvas>
     </ModelBoundary>
-    {site.readingsLabel && <Readings />}
+    {site.readingsLabel && <Readings snapshot={snapshot} />}
     <section aria-label="Scene selection" className="season">
       {available.length ? <label>Scene
         <select value={mode} onChange={event => {
@@ -168,9 +178,9 @@ function App() {
         </select>
       </label> : <b>{site.title}</b>}
       <div role="group" aria-label="Lighting" className="lighting">
-        {['Day','Night'].map(label =>
-          <button key={label} aria-pressed={night === (label === 'Night')} onClick={() => {
-            setNight(label === 'Night')
+        {options.map(label =>
+          <button key={label} aria-pressed={lighting===label} onClick={() => {
+            setLighting(label)
             try { localStorage.setItem(lightingKey,label) } catch { /* Session only */ }
           }}>{label}</button>
         )}

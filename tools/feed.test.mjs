@@ -64,3 +64,12 @@ test('filtered snapshot, deltas, removal, disconnect and renewed subscription',{
   ws.send(JSON.stringify({type:'result',success:false,id:1}))
   assert.equal((await next()).status,'Subscription rejected')
 })
+
+import {fixtureRow} from './feed.mjs'
+test('only confirmed live on states light the diffuser',()=>{
+  const mapping={label:'Fixture',fixture:'example'}
+  const current={s:'on',a:{brightness:102,rgb_color:[255,210,128]}}
+  assert.deepEqual(fixtureRow(mapping,current,'Live'),{...mapping,value:'On',level:.4,rgb:[255,210,128]})
+  assert.equal(fixtureRow(mapping,current,'Disconnected').level,0)
+  for(const s of ['off','unknown','unavailable'])assert.equal(fixtureRow(mapping,{...current,s},'Live').level,0)
+})

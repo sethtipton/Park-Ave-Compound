@@ -1,5 +1,6 @@
 export type Entry = {
   name: string, priority: string, asset?: string, start?: string, end?: string,
+  person?: string, age?: number, colors?: string[], collection?: string,
   rule?: string, date?: string | null, daysBefore?: number
 }
 const day = 86400000

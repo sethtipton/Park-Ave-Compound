@@ -13,6 +13,15 @@ function localConfig(){
   const sensors = file ? JSON.parse(readFileSync(file,'utf8')) : []
   if(!sensors.every(s=>typeof s.label==='string' && /^(sensor|weather)\.[a-z0-9_]+$/.test(s.id)))
     throw Error('Check sensor labels and entity IDs in '+map)
+  const mapping='.local/'+display.id+'/lights.json'
+  if(existsSync(mapping)){
+    const lights=JSON.parse(readFileSync(mapping,'utf8'))
+    for(const {fixture,id,label} of lights){
+      if(!display.fixtures?.some(f=>f.id===fixture)||! /^(light|switch)\.[a-z0-9_]+$/.test(id)
+        || typeof label!=='string'||sensors.some(s=>s.fixture===fixture))throw Error('Check '+mapping)
+      sensors.push({fixture,id,label})
+    }
+  }
   const path=homedir()+'/.config/'+display.id+'-digital-twin/connection'
   const [base,token]=existsSync(path)?readFileSync(path,'utf8').trim().split(/\r?\n/):[]
   let url
