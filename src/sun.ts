@@ -1,4 +1,4 @@
-export type Solar = {latitude:number,longitude:number,bearing:number}
+export type Solar = {latitude:number,longitude:number,bearing:number,previewBearing?:number}
 const rad = Math.PI/180
 // Fractional year approximation. UTC avoids applying the local DST offset twice.
 export function sunAt(date:Date, site:Solar) {

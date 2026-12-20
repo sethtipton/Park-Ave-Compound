@@ -27,3 +27,18 @@ Create sensors.json there with a JSON array of actual local entities. Example on
 Use sensor or weather entities. In the same private directory create a file named connection. Put the local Home Assistant base URL on line one and a dedicated, limited-access long-lived token on line two. Keep both files readable only by the display user. Restart the launcher. Removing sensors.json from this directory and restarting disables the connection. Without readings, the model remains fully usable.
 
 Before gifting, test the screen's resolution, touch gestures, full screen, sleep and restart behavior. If desired, add the launcher to the display user's login items after testing. Keep this folder private.
+
+Seasonal display
+
+Explore → Automatic uses the local Eastern calendar. Halloween runs October 15–31 and Christmas runs December 1–31. Personal birthdays take priority for the day. Select a scene directly to see it at any time. Original clears the decorations. Try Night to see the porch lamps, pumpkins or roof lights. The lighting is illustrative. Keep the personalized folder private because the browser includes the family calendar.
+
+Tree credits
+
+The model uses adapted trees with changes to scale, materials and foliage. All three are licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Deciduous Tree with Leaves (medium-Poly) by Sereib
+https://sketchfab.com/3d-models/6bdc8e61d3c441af872d6fb3f20fd99b
+Maple Tree by evolveduk
+https://sketchfab.com/3d-models/b5e945e7abcc471da6547c04e314774c
+Spruce tree by intice184
+https://sketchfab.com/3d-models/7a5db417827244d98827459bce0cc944

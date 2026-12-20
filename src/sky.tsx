@@ -8,7 +8,7 @@ const smooth = MathUtils.smoothstep
 function target(mode:string,solar?:Solar) {
   if(mode==='Auto' && solar) return sunAt(new Date(),solar)
   const dark=mode==='Night'
-  return {elevation:dark?-14:50,angle:((dark?278:195)-(solar?.bearing??0))*Math.PI/180}
+  return {elevation:dark?-14:50,angle:((dark?278:(solar?.previewBearing??195))-(solar?.bearing??0))*Math.PI/180}
 }
 
 export function Sky({mode,solar,environment}:{mode:string,solar?:Solar,environment:{dark:number}}) {

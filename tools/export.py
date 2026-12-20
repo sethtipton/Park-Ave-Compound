@@ -14,7 +14,7 @@ scene.frame_set(2)
 ferguson=sys.argv[-1]=='ferguson'
 unit=1 if ferguson else .0254
 assert abs(scene.unit_settings.scale_length-unit)<1e-7, 'Unexpected source units'
-if ferguson:
+if ferguson and not scene.get("ferguson_revision"):
     import runpy
     runpy.run_path(str(Path(__file__).with_name('ferguson.py')))['prepare'](scene)
 graph = bpy.context.evaluated_depsgraph_get()

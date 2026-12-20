@@ -3,7 +3,7 @@ import {existsSync, readFileSync} from 'node:fs'
 export function loadSite(id = process.env.TWIN_SITE ?? 'park-ave', localRoot = '.local') {
   if (!/^[a-z0-9-]+$/.test(id)) throw Error('Invalid TWIN_SITE')
   const read = name => JSON.parse(readFileSync(`profiles/${id}/${name}.json`, 'utf8'))
-  const {title, port, timeZone, model, views, solar, fixtures, readings, source, variantPrefix} = read('site')
+  const {title, port, timeZone, model, views, solar, accentLights, fixtures, readings, source, variantPrefix} = read('site')
   const privateCalendar = `${localRoot}/${id}/scenes.json`
   const calendar = localRoot && existsSync(privateCalendar)
     ? JSON.parse(readFileSync(privateCalendar, 'utf8'))
@@ -14,7 +14,7 @@ export function loadSite(id = process.env.TWIN_SITE ?? 'park-ave', localRoot = '
   new Intl.DateTimeFormat('en', {timeZone})
   return {
     // Only this subset is embedded in the browser.
-    display: {id, title, timeZone, model, views, solar, fixtures, calendar, readingsLabel: readings?.label ?? null},
+    display: {id, title, timeZone, model, views, solar, accentLights, fixtures, calendar, readingsLabel: readings?.label ?? null},
     port, source, variantPrefix, readings, assets: 'public/' + id
   }
 }

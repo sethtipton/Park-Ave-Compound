@@ -1,11 +1,11 @@
-import { Component, Suspense, useEffect, useMemo, useState, useLayoutEffect, type ReactNode } from 'react'
+import { Component, Suspense, useEffect, useMemo, useState, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {Clock,Fullscreen,Readings,Icon,type Snapshot} from './display'
 import {Sky} from './sky'
 import type {Solar} from './sun'
 import {Lamp,type Reading,type Fixture} from './fixture'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { AgXToneMapping, Mesh, MeshStandardMaterial } from 'three'
+import { AgXToneMapping, Group, Mesh, MeshStandardMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import {siteClock, resolveScene, type Entry} from './calendar'
@@ -15,7 +15,7 @@ import './style.css'
 type View = {x:number, z:number, y?:number, grade?:number, aimX:number, aimY:number, aimZ:number}
 declare const __SITE__: {
   id:string, title:string, model:string, views:Record<string,View>,
-  solar?:Solar, fixtures?:Fixture[], calendar:Entry[], timeZone:string, readingsLabel:string|null
+  solar?:Solar, accentLights?:[number,number,number][], fixtures?:Fixture[], calendar:Entry[], timeZone:string, readingsLabel:string|null
 }
 const site = __SITE__
 const readingsLabel=site.readingsLabel??(document.querySelector('meta[name="local-readings"]')?site.title:null)
@@ -25,6 +25,7 @@ const available = site.calendar.filter(entry => entry.asset)
 
 function Compound({env, entry, rows, report}: {env:{dark:number}, entry?:Entry, rows:Reading[], report:(message:string)=>void}) {
   const {scene} = useLoader(GLTFLoader, '/' + site.model)
+  const accents = useRef<Group>(null)
   const glazing = useMemo(() => {
     const windows = new Set<MeshStandardMaterial>()
     scene.traverse(part => {
@@ -49,10 +50,18 @@ function Compound({env, entry, rows, report}: {env:{dark:number}, entry?:Entry, 
     return windows
   }, [scene])
   useFrame(()=>{
+    // Architectural preview lights follow dusk independently of live fixtures.
+    accents.current?.children.forEach(light=>{
+      if ('intensity' in light) light.intensity=3.2*env.dark
+    })
     for(const mat of glazing)mat.emissive.set(0xffbf80).multiplyScalar(env.dark)
   })
   useSeason(scene,entry,report,env)
   return <><primitive object={scene} />
+    {site.accentLights && <group ref={accents}>
+      {site.accentLights.map((position,i)=>
+        <pointLight key={i} position={position} intensity={0} color="#ffbf78" distance={4}/>)}
+    </group>}
     {site.fixtures?.map(spec=>{
       const reading=rows.find(row=>row.fixture===spec.id)
       return reading && <Lamp key={spec.id} base={scene} spec={spec} reading={reading}/>

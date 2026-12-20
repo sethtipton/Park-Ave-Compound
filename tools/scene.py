@@ -12,7 +12,8 @@ layer = win.view_layer = scene.view_layers[name]
 layer.use = True
 layer.update()
 assets = list(bpy.data.collections[name].all_objects)
-assert abs(scene.unit_settings.scale_length - .0254) < 1e-7
+unit=1 if scene.get('ferguson_revision') else .0254
+assert abs(scene.unit_settings.scale_length - unit) < 1e-7
 ids = {obj['twin_id'] for obj in assets}
 assert assets and len(ids) == len(assets)
 bpy.ops.object.select_all(action='DESELECT')
@@ -20,12 +21,12 @@ for obj in assets:
     assert obj.visible_get(view_layer=layer) and not obj.hide_render
     assert not obj.parent or obj.parent in assets
     if not obj.parent:
-        obj.matrix_world = Matrix.Scale(.0254,4) @ obj.matrix_world
+        obj.matrix_world = Matrix.Scale(unit,4) @ obj.matrix_world
     if obj.type == 'LIGHT':
         light = obj.data
         power = light.energy
         light.animation_data_clear()
-        light.energy = power * .0254**2
+        light.energy = power * unit**2
     if obj.get('bulb_spacing_inches'):
         array = next(m for m in obj.modifiers if m.type=='ARRAY')
         x,y,z = array.constant_offset_displace
