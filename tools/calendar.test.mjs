@@ -61,7 +61,7 @@ test('second home starts independently without readings or inherited events',()=
   assert.equal(other.readings,null)
   assert.equal(other.display.readingsLabel,null)
   assert.equal(other.display.model,'ferguson.glb')
-  assert.ok(other.source.endsWith('8113_V2_Lakeside.blend'))
+  assert.ok(other.source.endsWith('8113_V3_Exterior_Detail.blend'))
   assert.equal(Object.keys(other.display.views).length,5)
   assert.equal(other.display.fixtures,undefined)
   const schedule = other.display.calendar

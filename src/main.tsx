@@ -36,7 +36,7 @@ function Compound({env, entry, rows, report}: {env:{dark:number}, entry?:Entry, 
         if (/glazing|window glass/i.test(mat.name)) {
           part.castShadow = false
           if (mat instanceof MeshStandardMaterial) windows.add(mat)
-          mat.color.set(0x455669)
+          mat.color.set(mat.name.includes("Wooded sky") ? 0xc0cbd5 : 0x455669)
           mat.roughness = .13
           mat.metalness = .36
         }

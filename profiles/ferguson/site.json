@@ -3,7 +3,7 @@
   "port": 8113,
   "timeZone": "America/New_York",
   "model": "ferguson.glb",
-  "source": "~/Desktop/Personal/Houses/8113 Ferguson Rd/Blender/8113_V2_Lakeside.blend",
+  "source": "~/Desktop/Personal/Houses/8113 Ferguson Rd/Blender/8113_V3_Exterior_Detail.blend",
   "solar": {"latitude":41.212,"longitude":-81.359,"bearing":250,"previewBearing":307},
   "variantPrefix":"8113 | ",
   "readings": null,

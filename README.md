@@ -14,7 +14,7 @@ Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
 
 - `npm run ferguson` serves the actual [Ferguson viewer](http://127.0.0.1:8113/) with five exterior views. It works offline and starts without readings.
-- `TWIN_SITE=ferguson npm run model` exports the meter-scale 8113_V2_Lakeside.blend. Use FERGUSON_SOURCE for a relocated copy. The V1 normalization pass only applies to the old shell. Use an incremented V2 copy for further work. See the [authoring notes](../../Project%20Support/Ferguson/v2/README.md) and [tree credits](FERGUSON.md).
+- `TWIN_SITE=ferguson npm run model` exports the meter-scale 8113_V3_Exterior_Detail.blend. Use FERGUSON_SOURCE for a relocated copy. The V1 normalization pass only applies to the old shell. Use an incremented V3 copy for further work. See the [authoring notes](../../Project%20Support/Ferguson/v3/README.md) and [tree credits](FERGUSON.md).
 - Run `TWIN_SITE=ferguson npm run scene -- Christmas` and repeat for Halloween and Birthday. Each comes from its own 8113 collection. The private .local/ferguson/scenes.json replaces the public template. Restart Vite and rebuild the gift after edits. Never commit the personal schedule. Porch lights and manual sunlight are visual previews. Auto uses approximate solar orientation.
 - `npm run gift` on the Mac creates **dist/Ferguson Display.zip** from the Ferguson build only. Review the Ferguson calendar and public assets before copying. The [setup guide](FERGUSON.md) is included in the archive. Keep the entire dist directory on the development machine. It also contains Park Avenue.
 
