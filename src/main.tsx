@@ -1,20 +1,25 @@
-import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, Suspense, useEffect, useMemo, useState, useLayoutEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Canvas, useLoader, useThree } from '@react-three/fiber'
-import { AgXToneMapping, Mesh, Vector3 } from 'three'
+import { AgXToneMapping, Mesh, MeshStandardMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import {available, nextMidnight, resolveScene, today} from './calendar'
+import {useSeason} from './season'
 import './style.css'
 
-function Compound() {
+function Compound({night, asset, report}: {night:boolean, asset?:string, report:(message:string)=>void}) {
   const {scene} = useLoader(GLTFLoader, '/compound.glb')
-  useMemo(() => {
+  const invalidate = useThree(state => state.invalidate)
+  const glazing = useMemo(() => {
+    const windows = new Set<MeshStandardMaterial>()
     scene.traverse(part => {
       if (!(part instanceof Mesh)) return
       part.castShadow = part.receiveShadow = true
       for (const mat of [part.material].flat()) {
         if (/glazing|window glass/i.test(mat.name)) {
           part.castShadow = false
+          if (mat instanceof MeshStandardMaterial) windows.add(mat)
           mat.color.set(0x455669)
           mat.roughness = .13
           mat.metalness = .36
@@ -26,24 +31,46 @@ function Compound() {
         }
       }
     })
+    return windows
   }, [scene])
+  useLayoutEffect(() => {
+    // Visual preview only, independent of device states.
+    for (const material of glazing) material.emissive.set(night ? 0xffbf80 : 0x000000)
+    invalidate()
+  }, [glazing,night,invalidate])
+  useSeason(scene, asset, report)
   return <primitive object={scene} />
 }
 
-function Orbit() {
-  const {camera, gl, invalidate} = useThree()
-  useEffect(() => {
+// GLB coordinates are meters, Y up. Use the walking surface at each viewpoint.
+const yards = {
+  'Front yard': { x: -30, z: 5, grade: .1386, aimX: -12, aimZ: -.85 },
+  'Back yard': { x: 17, z: 5, grade: .1437, aimX: 1, aimZ: -1.15 },
+}
+type Yard = keyof typeof yards
+
+function Orbit({view}: {view: {yard: Yard}}) {
+  const {camera, gl, invalidate, size} = useThree()
+  useLayoutEffect(() => {
     const orbit = new OrbitControls(camera, gl.domElement)
-    orbit.target.set(3, 0, -2)
-    const distance = Math.max(1.23, 1.52 / (gl.domElement.clientWidth / gl.domElement.clientHeight))
-    camera.position.copy(orbit.target).addScaledVector(new Vector3(-44, 56, 51), distance)
+    const point = yards[view.yard]
+    camera.position.set(point.x, point.grade + 6 * .3048, point.z)
+    orbit.target.set(point.aimX, 3.65, point.aimZ)
     orbit.minDistance = .5
     orbit.maxDistance = 420
-    orbit.maxPolarAngle = Math.PI * .496
+    orbit.maxPolarAngle = Math.PI * .56
     orbit.addEventListener('change', () => invalidate())
     orbit.update()
+    invalidate()
     return () => orbit.dispose()
-  }, [camera, gl, invalidate])
+  }, [camera, gl, invalidate, view])
+  useLayoutEffect(() => {
+    if ('fov' in camera) {
+      camera.fov = Math.min(85, Math.max(44, 2 * Math.atan(.56 * size.height / size.width) * 180 / Math.PI))
+      camera.updateProjectionMatrix()
+      invalidate()
+    }
+  }, [camera, size.width, size.height, invalidate])
   return null
 }
 
@@ -72,22 +99,88 @@ function Readings() {
   </aside>
 }
 
+const modes = ['Automatic', 'Original', ...available.map(entry => entry.name)]
+const modeKey = 'park-ave.scene'
+const lightingKey = 'park-ave.lighting'
 function App() {
+  const [night, setNight] = useState(() => {
+    try { return localStorage.getItem(lightingKey) === 'Night' }
+    catch { return false }
+  })
+  const [mode, setMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem(modeKey)
+      if (saved && modes.includes(saved)) return saved
+    } catch { /* Storage can be disabled. */ }
+    return 'Automatic'
+  })
+  const [date, setDate] = useState(today)
+  const [preview, setPreview] = useState('')
+  const [status, report] = useState('')
+  const active = resolveScene(mode, preview || date)
+  useEffect(() => {
+    let timer: number
+    function refresh() {
+      clearTimeout(timer)
+      const iso = today()
+      setDate(iso)
+      timer = window.setTimeout(refresh, Math.max(1,nextMidnight(iso) - Date.now()))
+    }
+    refresh()
+    document.addEventListener('visibilitychange',refresh)
+    window.addEventListener('focus',refresh)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange',refresh)
+      window.removeEventListener('focus',refresh)
+    }
+  }, [])
+  const [view, setView] = useState<{yard: Yard}>({yard:'Front yard'})
   return <>
     <ModelBoundary>
       <Canvas shadows frameloop="demand" dpr={[1,1.5]} camera={{fov:36,near:.13,far:650}}
         gl={{antialias:true, toneMapping:AgXToneMapping, toneMappingExposure:1.16}}>
-        <color attach="background" args={['#d3dee5']} />
-        <hemisphereLight args={[0xddebff,0xffe9ce,1.65]} />
-        <directionalLight castShadow color="#fff0d6" intensity={3.1} position={[-34,49,26]}
+        <color attach="background" args={[night ? '#182942' : '#d3dee5']} />
+        <hemisphereLight args={night ? [0x94baff,0x726e89,.34] : [0xddebff,0xffe9ce,1.65]} />
+        <directionalLight castShadow color={night ? '#b2ceff' : '#fff0d6'} intensity={night ? .38 : 3.1} position={[-34,49,26]}
           shadow-mapSize={[2048,2048]} shadow-camera-left={-48} shadow-camera-right={48}
           shadow-camera-top={48} shadow-camera-bottom={-48} shadow-camera-far={150}
           shadow-bias={-.00028} shadow-normalBias={.014}/>
-        <Orbit />
-        <Suspense fallback={null}><Compound /></Suspense>
+        <Orbit view={view} />
+        <Suspense fallback={null}><Compound night={night} asset={active?.asset} report={report} /></Suspense>
       </Canvas>
     </ModelBoundary>
     <Readings />
+    <section aria-label="Scene selection" className="season">
+      <label>Scene
+        <select value={mode} onChange={event => {
+          setMode(event.target.value)
+          try { localStorage.setItem(modeKey,event.target.value) } catch { /* Session only */ }
+        }}>
+          {modes.map(name => <option key={name}>{name}</option>)}
+        </select>
+      </label>
+      <div role="group" aria-label="Lighting" className="lighting">
+        {['Day','Night'].map(label =>
+          <button key={label} aria-pressed={night === (label === 'Night')} onClick={() => {
+            setNight(label === 'Night')
+            try { localStorage.setItem(lightingKey,label) } catch { /* Session only */ }
+          }}>{label}</button>
+        )}
+      </div>
+      <output>{status || (mode === 'Automatic' ? active?.name ?? 'Original' : '')}</output>
+      {import.meta.env.DEV && mode === 'Automatic' &&
+        <label>Preview <input type="date" value={preview} onChange={event => setPreview(event.target.value)} />
+          {preview && <button onClick={() => setPreview('')}>Today</button>}
+        </label>}
+    </section>
+    <div role="group" aria-label="Camera view" className="yards">
+      {(Object.keys(yards) as Yard[]).map(yard =>
+        <button key={yard} aria-pressed={view.yard === yard} onClick={() => setView({yard})}>
+          {yard}
+        </button>
+      )}
+    </div>
   </>
 }
 createRoot(document.getElementById('root')!).render(<App />)

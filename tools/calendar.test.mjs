@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {matches,nextMidnight,resolveScene,today,available} from '../src/calendar.ts'
+
+test('inclusive annual scenes, empty placeholders and manual overrides',()=>{
+  assert.deepEqual(available.map(e=>e.name),['Halloween','Christmas'])
+  for(const [iso,expected] of Object.entries({
+    '2025-10-14':undefined,'2025-10-15':'Halloween','2026-10-31':'Halloween',
+    '2026-11-01':undefined,'2026-02-14':undefined,'2024-12-01':'Christmas',
+    '2026-12-25':'Christmas','2026-12-31':'Christmas','2027-01-01':undefined
+  })) assert.equal(resolveScene('Automatic',iso)?.name,expected)
+  assert.equal(resolveScene('Original','2026-12-25'),undefined)
+  assert.equal(resolveScene('Halloween','2026-12-25').name,'Halloween')
+})
+
+test('Thanksgiving week can reach December',()=>{
+  const week={rule:'thanksgivingWeek'}
+  for(const date of ['2024-11-25','2024-11-28','2024-12-01','2026-11-23','2026-11-29'])assert.ok(matches(week,date))
+  for(const date of ['2024-11-24','2024-12-02','2026-11-30'])assert.ok(!matches(week,date))
+})
+
+test('unset dates, personal lead time across year and priority independent of order',()=>{
+  const range={start:'12-15',end:'01-05'}
+  const entries=[{...range,name:'A',priority:'season',asset:'a'},
+    {...range,name:'B',priority:'holiday',asset:'b'},
+    {name:'C',priority:'personal',date:null,daysBefore:2,asset:'c'}]
+  const pick=iso=>resolveScene('Automatic',iso,entries)?.name
+  assert.equal(pick('2026-12-31'),'B')
+  entries[2].date='01-02'
+  assert.equal(pick('2026-12-30'),'B')
+  assert.equal(pick('2026-12-31'),'C')
+  assert.equal(pick('2027-01-02'),'C')
+  entries[1].asset=undefined
+  assert.equal(pick('2027-01-03'),'A')
+})
+test('Eastern midnight including both daylight saving transitions',()=>{
+  for(const [iso,midnight] of [['2026-03-08','2026-03-09T04:00Z'],['2026-11-01','2026-11-02T05:00Z'],['2026-12-31','2027-01-01T05:00Z']]){
+    assert.equal(nextMidnight(iso),Date.parse(midnight))
+    assert.equal(today(new Date(nextMidnight(iso)-1)),iso)
+    assert.notEqual(today(new Date(nextMidnight(iso))),iso)
+  }
+})

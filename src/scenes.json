@@ -1,0 +1,16 @@
+[
+  {"name":"Anniversary",      "priority":"personal", "date":null},
+  {"name":"Remy's birthday",  "priority":"personal", "date":null, "daysBefore":0},
+  {"name":"Ellis's birthday", "priority":"personal", "date":null, "daysBefore":0},
+
+  {"name":"Valentine's Day",  "priority":"holiday", "start":"02-07", "end":"02-14"},
+  {"name":"Independence Day", "priority":"holiday", "start":"07-01", "end":"07-05"},
+  {"name":"Halloween",        "priority":"holiday", "start":"10-15", "end":"10-31", "asset":"halloween.glb"},
+  {"name":"Thanksgiving",     "priority":"holiday", "rule":"thanksgivingWeek"},
+  {"name":"Christmas",        "priority":"holiday", "start":"12-01", "end":"12-31", "asset":"christmas.glb"},
+
+  {"name":"Winter", "priority":"season", "start":"01-01", "end":"02-29"},
+  {"name":"Spring", "priority":"season", "start":"03-01", "end":"05-31"},
+  {"name":"Pride",  "priority":"season", "start":"06-01", "end":"06-30"},
+  {"name":"Autumn", "priority":"season", "start":"09-01", "end":"11-30"}
+]

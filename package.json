@@ -8,8 +8,9 @@
  "scripts": {
   "dev": "vite",
   "model": "node tools/model.mjs",
-  "test": "node --test tools/*.test.mjs",
-  "build": "tsc --noEmit && vite build"
+  "test": "node --experimental-strip-types --test tools/*.test.mjs",
+  "build": "tsc --noEmit && vite build",
+  "scene": "node tools/model.mjs scene"
  },
  "dependencies": {
   "@react-three/fiber": "^9.4.0",

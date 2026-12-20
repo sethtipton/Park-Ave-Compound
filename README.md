@@ -6,7 +6,7 @@ Local, read-only view of the assembled Park Avenue compound. Only 447 has readin
 
 Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `npm ci` once after cloning.
 
-- `npm run model` exports the saved master to `public/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.30_True_North_and_Sun.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
+- `npm run model` exports the saved master to `public/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.32_447_Christmas.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
 
 Save in Blender, run `npm run model` in another terminal, then refresh. React and CSS edits hot reload. The exporter opens Scene / ViewLayer in background Blender, converts inches to meters, retains placement IDs and reuses evaluated meshes. It replaces the GLB only after a placement check. No Blender save or watcher. As in the earlier study, procedural noise finishes use approximate diffuse colors. The private model and generated assets are excluded from Git.
@@ -31,3 +31,27 @@ Save in Blender, run `npm run model` in another terminal, then refresh. React an
 Restart `npm run dev`. **Live** means the initial subscription snapshot arrived. Missing or unavailable entities show **Unavailable** and unknown values show **Unknown**. A lost connection clears readings and retries. A rejected token or subscription requires correction and restart. The model works without credentials. Never put the token in a Vite variable, project file, Git or chat.
 
 The adapter uses the official [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/) and [authentication flow](https://developers.home-assistant.io/docs/auth_api/). It sends only authentication, a filtered subscription and heartbeat pings. There is no control endpoint. Keep the dev server on loopback. Run `npm test` for the local WebSocket tests and `npm run build` for the TypeScript and bundling check. The static build alone does not run the adapter.
+
+## Curated scenes
+
+Choose **Automatic** in the Scene menu to use today's New York date. **Original** removes all additions. A manual choice stays selected in this browser until changed. In development, use **Preview** under Automatic to try October 31 or December 25. **Today** or reloading clears the test date. The date affects only scene selection. Choose **Day** or **Night** beneath the scene menu. The browser remembers lighting across scenes, yard views and reloads. Night simulates warm windows independently of live readings and physical lights.
+
+### Edit and export
+
+1. In the saved v1.32 working file choose **Scene** in Blender's top bar. In the adjacent view-layer menu choose **447 | Christmas**, **447 | Halloween** or **ViewLayer** for the original. Hover over the 3D view and press Z, then click Rendered. For F12, temporarily enable **Use for Rendering** for the preview layer. Leave it disabled during normal work.
+2. Edit the variant collection and save. For a new version, set `BLENDER_SOURCE` to its absolute path as above. Register the filename in [src/scenes.json](src/scenes.json) before running the named exporter. From this directory run just the desired command.
+
+   ```sh
+   npm run scene -- Christmas
+   npm run scene -- Halloween
+   ```
+
+3. Reload the dashboard or switch to Original and back. Check both yards. Only the chosen GLB in `public/scenes/` is replaced. The background exporter uses the saved file, applies modifiers, converts inches to meters once and checks object IDs and normals before publishing. Use `npm run model` separately only for permanent model changes or initial setup.
+
+### Add a new scene
+
+- Give the top-level collection and its preview layer the same name, such as `447 | Pride`. Copy ViewLayer, include this collection only in its preview, and exclude other variants. Keep permanent architecture outside. Parent additions within the variant, with roots in compound world coordinates. Use visible, renderable meshes, UVs for textures and Principled BSDF materials. The export is static. Animated lights use their saved frame's intensity.
+- Retain existing IDs. Assign a fresh UUID in `twin_id` to each new local data block including copies. Shared data keeps its ID. Set `variant` to the calendar name and `twin_scope` to the applicable address. Run the project's ID audit after adding assets.
+- For a replacement, add `replaces_twin_id` to its mesh or parent with the original object's placement UUID. Exclude that original in the preview layer only. The loader matches the first part of each compound placement key, so a replacement hides every component of that instance. It restores prior visibility on removal. An unresolved target or failed fetch leaves the base visible.
+- Use a separate emissive material for each independently adjustable channel. Give it a stable `emission_channel` string and link the object's `emission_material_id` to the material UUID. GLB extras retain these values. No live dimmer or flicker logic is included.
+- In the calendar set `asset` to a unique lower-case filename such as `pride.glb`. Omit it for placeholders. Use inclusive `MM-DD` start and end, or a personal `date` with optional integer `daysBefore`. Leave unknown dates null. The special `thanksgivingWeek` rule covers Monday through Sunday around the fourth Thursday in November. Automatic chooses the first available match by personal, holiday, then season priority. File order breaks ties. With no match the original appears. The selector lists only entries with an asset filename.

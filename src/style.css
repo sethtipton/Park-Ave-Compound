@@ -17,3 +17,23 @@ dt { color:#4c605d }
 dd { font-weight:600; margin:0; font-variant-numeric:tabular-nums }
 p { margin:40vh auto; text-align:center }
 @media(max-width:600px){aside{padding:10px 12px}dl div{margin-top:4px}}
+.yards { position:absolute; left:50%; transform:translateX(-50%); bottom:max(20px,env(safe-area-inset-bottom));
+  display:flex; background:#fbfcf7f2; padding:4px; border-radius:24px; box-shadow:0 3px 16px #112a2730 }
+.yards button { background:none; color:#233b35; font:600 14px system-ui; border:0;
+  white-space:nowrap; border-radius:20px; cursor:pointer; padding:10px 20px }
+.yards button:hover { background:#deebe4 }
+.yards button[aria-pressed=true] { color:white; background:#21493f }
+.season { position:absolute; top:clamp(12px,2vw,28px); right:clamp(12px,2vw,28px);
+  background:#fbfcf7f2; padding:10px 14px; box-shadow:0 4px 22px #1b34321a; border-radius:12px;
+  font-size:12px; color:#4c605d; display:grid; gap:6px }
+.season label { display:flex; align-items:center; gap:8px; justify-content:space-between }
+.season select,.season input,.season button { color:#233b35; background:white; font:inherit;
+  cursor:pointer; padding:4px; border:1px solid #243b3526; border-radius:6px }
+.season select { font-weight:600; font-size:14px }
+.season output:empty { display:none }
+@media(max-width:600px) {
+  .season { top:auto; bottom:calc(60px + max(20px,env(safe-area-inset-bottom))); right:12px }
+}
+.lighting { display:flex; padding:3px; border-radius:18px; background:#e5ece7 }
+.lighting button { flex:1; background:none; border:none; border-radius:16px; font-weight:600; padding:6px 10px }
+.lighting button[aria-pressed=true] { background:#21493f; color:white }
