@@ -1,0 +1,10 @@
+{
+  "title": "Ferguson Rd · Test model",
+  "port": 8113,
+  "timeZone": "America/New_York",
+  "model": "sample.glb",
+  "readings": null,
+  "views": {
+    "Home view": {"x":9, "z":16, "grade":0, "aimX":0, "aimY":1.7, "aimZ":0}
+  }
+}

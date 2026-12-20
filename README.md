@@ -1,13 +1,25 @@
 # Digital Twin
 
-Local, read-only view of the assembled Park Avenue compound. Only 447 has readings. Blender owns the geometry. A Vite server plugin subscribes to Home Assistant and sends a small display snapshot to React over server-sent events. The WebGL canvas renders on demand, independently of that stream.
+One local viewer with independent home profiles. Only 447 at Park Avenue has readings. Blender owns the geometry. A Vite server plugin subscribes to Home Assistant and sends a small display snapshot to React over server-sent events. The WebGL canvas renders on demand, independently of that stream.
 
 ## Run on the Mac
 
 Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `npm ci` once after cloning.
 
-- `npm run model` exports the saved master to `public/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.32_447_Christmas.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
+- `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.32_447_Christmas.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
+
+- `npm run ferguson` starts a separate [sample viewer](http://127.0.0.1:8113/) with a generated house, one camera and an empty calendar. First launch uses Blender in the background to generate the sample. No property source or Home Assistant connection is used.
+
+### Choosing a home
+
+Leave `TWIN_SITE` unset for Park Avenue. Use `TWIN_SITE=ferguson npm run build` for the second build after generating the sample. Each server serves its own `public/<site>/` assets. Each build goes into `dist/<site>/`. Keep both private. The static build has no readings service. Unknown site IDs fail at startup.
+
+Each folder in [profiles](profiles) supplies a site.json and scenes.json. Restart the relevant dev server after editing either file. The first named view opens on launch. Coordinates are meters, Y up, with the camera six feet above grade. Set readings to null to skip the server connection, sensor config and browser subscription. Credentials for an enabled site live in `~/.config/<site>-digital-twin/connection`. Use a separate sensor map for each home.
+
+For private dates, copy that home's scenes.json into `.local/<site>/scenes.json` and edit the copy. It replaces the full schedule for that home, including for scene exports. It stays out of Git but is visible in the local viewer and its build. Restart after edits.
+
+### Park Avenue authoring
 
 Save in Blender, run `npm run model` in another terminal, then refresh. React and CSS edits hot reload. The exporter opens Scene / ViewLayer in background Blender, converts inches to meters, retains placement IDs and reuses evaluated meshes. It replaces the GLB only after a placement check. No Blender save or watcher. As in the earlier study, procedural noise finishes use approximate diffuse colors. The private model and generated assets are excluded from Git.
 
@@ -39,14 +51,14 @@ Choose **Automatic** in the Scene menu to use today's New York date. **Original*
 ### Edit and export
 
 1. In the saved v1.32 working file choose **Scene** in Blender's top bar. In the adjacent view-layer menu choose **447 | Christmas**, **447 | Halloween** or **ViewLayer** for the original. Hover over the 3D view and press Z, then click Rendered. For F12, temporarily enable **Use for Rendering** for the preview layer. Leave it disabled during normal work.
-2. Edit the variant collection and save. For a new version, set `BLENDER_SOURCE` to its absolute path as above. Register the filename in [src/scenes.json](src/scenes.json) before running the named exporter. From this directory run just the desired command.
+2. Edit the variant collection and save. For a new version, set `BLENDER_SOURCE` to its absolute path as above. Register the filename in [profiles/park-ave/scenes.json](profiles/park-ave/scenes.json) before running the named exporter. From this directory run just the desired command.
 
    ```sh
    npm run scene -- Christmas
    npm run scene -- Halloween
    ```
 
-3. Reload the dashboard or switch to Original and back. Check both yards. Only the chosen GLB in `public/scenes/` is replaced. The background exporter uses the saved file, applies modifiers, converts inches to meters once and checks object IDs and normals before publishing. Use `npm run model` separately only for permanent model changes or initial setup.
+3. Reload the dashboard or switch to Original and back. Check both yards. Only the chosen GLB in `public/park-ave/scenes/` is replaced. The background exporter uses the saved file, applies modifiers, converts inches to meters once and checks object IDs and normals before publishing. Use `npm run model` separately only for permanent model changes or initial setup.
 
 ### Add a new scene
 

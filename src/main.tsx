@@ -4,12 +4,22 @@ import { Canvas, useLoader, useThree } from '@react-three/fiber'
 import { AgXToneMapping, Mesh, MeshStandardMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import {available, nextMidnight, resolveScene, today} from './calendar'
+import {siteClock, resolveScene, type Entry} from './calendar'
 import {useSeason} from './season'
 import './style.css'
 
+type View = {x:number, z:number, grade:number, aimX:number, aimY:number, aimZ:number}
+declare const __SITE__: {
+  id:string, title:string, model:string, views:Record<string,View>,
+  calendar:Entry[], timeZone:string, readingsLabel:string|null
+}
+const site = __SITE__
+document.title = 'Digital Twin · ' + site.title
+const {today,nextMidnight} = siteClock(site.timeZone)
+const available = site.calendar.filter(entry => entry.asset)
+
 function Compound({night, asset, report}: {night:boolean, asset?:string, report:(message:string)=>void}) {
-  const {scene} = useLoader(GLTFLoader, '/compound.glb')
+  const {scene} = useLoader(GLTFLoader, '/' + site.model)
   const invalidate = useThree(state => state.invalidate)
   const glazing = useMemo(() => {
     const windows = new Set<MeshStandardMaterial>()
@@ -43,10 +53,7 @@ function Compound({night, asset, report}: {night:boolean, asset?:string, report:
 }
 
 // GLB coordinates are meters, Y up. Use the walking surface at each viewpoint.
-const yards = {
-  'Front yard': { x: -30, z: 5, grade: .1386, aimX: -12, aimZ: -.85 },
-  'Back yard': { x: 17, z: 5, grade: .1437, aimX: 1, aimZ: -1.15 },
-}
+const yards = site.views
 type Yard = keyof typeof yards
 
 function Orbit({view}: {view: {yard: Yard}}) {
@@ -55,7 +62,7 @@ function Orbit({view}: {view: {yard: Yard}}) {
     const orbit = new OrbitControls(camera, gl.domElement)
     const point = yards[view.yard]
     camera.position.set(point.x, point.grade + 6 * .3048, point.z)
-    orbit.target.set(point.aimX, 3.65, point.aimZ)
+    orbit.target.set(point.aimX, point.aimY, point.aimZ)
     orbit.minDistance = .5
     orbit.maxDistance = 420
     orbit.maxPolarAngle = Math.PI * .56
@@ -91,8 +98,8 @@ function Readings() {
     stream.onerror = () => set(old => ({status:'Disconnected', rows:old.rows.map(({label})=>({label,value:'—'}))}))
     return () => stream.close()
   }, [])
-  return <aside aria-label="447 Home Assistant readings">
-    <header><b>447 Park Ave</b><span data-live={snapshot.status==='Live'}>{snapshot.status}</span></header>
+  return <aside aria-label={site.readingsLabel + ' Home Assistant readings'}>
+    <header><b>{site.readingsLabel}</b><span data-live={snapshot.status==='Live'}>{snapshot.status}</span></header>
     <dl>{snapshot.rows.map(({label,value,unit}) =>
       <div key={label}><dt>{label}</dt><dd>{value}{unit && ' '+unit}</dd></div>
     )}</dl>
@@ -100,8 +107,8 @@ function Readings() {
 }
 
 const modes = ['Automatic', 'Original', ...available.map(entry => entry.name)]
-const modeKey = 'park-ave.scene'
-const lightingKey = 'park-ave.lighting'
+const modeKey = site.id + '.scene'
+const lightingKey = site.id + '.lighting'
 function App() {
   const [night, setNight] = useState(() => {
     try { return localStorage.getItem(lightingKey) === 'Night' }
@@ -117,7 +124,7 @@ function App() {
   const [date, setDate] = useState(today)
   const [preview, setPreview] = useState('')
   const [status, report] = useState('')
-  const active = resolveScene(mode, preview || date)
+  const active = resolveScene(mode, preview || date, site.calendar)
   useEffect(() => {
     let timer: number
     function refresh() {
@@ -135,7 +142,7 @@ function App() {
       window.removeEventListener('focus',refresh)
     }
   }, [])
-  const [view, setView] = useState<{yard: Yard}>({yard:'Front yard'})
+  const [view, setView] = useState<{yard: Yard}>({yard:Object.keys(yards)[0]})
   return <>
     <ModelBoundary>
       <Canvas shadows frameloop="demand" dpr={[1,1.5]} camera={{fov:36,near:.13,far:650}}
@@ -150,16 +157,16 @@ function App() {
         <Suspense fallback={null}><Compound night={night} asset={active?.asset} report={report} /></Suspense>
       </Canvas>
     </ModelBoundary>
-    <Readings />
+    {site.readingsLabel && <Readings />}
     <section aria-label="Scene selection" className="season">
-      <label>Scene
+      {available.length ? <label>Scene
         <select value={mode} onChange={event => {
           setMode(event.target.value)
           try { localStorage.setItem(modeKey,event.target.value) } catch { /* Session only */ }
         }}>
           {modes.map(name => <option key={name}>{name}</option>)}
         </select>
-      </label>
+      </label> : <b>{site.title}</b>}
       <div role="group" aria-label="Lighting" className="lighting">
         {['Day','Night'].map(label =>
           <button key={label} aria-pressed={night === (label === 'Night')} onClick={() => {
@@ -169,7 +176,7 @@ function App() {
         )}
       </div>
       <output>{status || (mode === 'Automatic' ? active?.name ?? 'Original' : '')}</output>
-      {import.meta.env.DEV && mode === 'Automatic' &&
+      {available.length > 0 && import.meta.env.DEV && mode === 'Automatic' &&
         <label>Preview <input type="date" value={preview} onChange={event => setPreview(event.target.value)} />
           {preview && <button onClick={() => setPreview('')}>Today</button>}
         </label>}

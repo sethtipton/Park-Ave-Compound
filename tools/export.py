@@ -2,7 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
-import struct
+import struct, sys
 import bpy
 from mathutils import Matrix
 
@@ -62,8 +62,8 @@ for key, (mesh, matrix, source_id) in placements.items():
     part['twin_id'] = source_id
     part['key'] = key
 bpy.context.view_layer.update()
-output = Path(__file__).resolve().parents[1] / 'public' / 'compound.glb'
-temp = output.with_name('compound.next.glb')
+output = Path(sys.argv[sys.argv.index('--') + 1])
+temp = output.with_suffix('.next.glb')
 status = bpy.ops.export_scene.gltf(filepath=str(temp), use_active_scene=True, export_extras=True,
     export_yup=True, export_format='GLB', export_animations=False, export_image_format='AUTO')
 assert 'FINISHED' in status

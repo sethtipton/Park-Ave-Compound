@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {matches,nextMidnight,resolveScene,today,available} from '../src/calendar.ts'
+import {matches,siteClock,resolveScene as resolve} from '../src/calendar.ts'
+
+import {loadSite} from './site.mjs'
+const {calendar,timeZone} = loadSite('park-ave',null).display
+const {today,nextMidnight} = siteClock(timeZone)
+const available = calendar.filter(entry => entry.asset)
+const resolveScene = (mode,iso,entries=calendar) => resolve(mode,iso,entries)
 
 test('inclusive annual scenes, empty placeholders and manual overrides',()=>{
   assert.deepEqual(available.map(e=>e.name),['Halloween','Christmas'])
@@ -38,5 +44,41 @@ test('Eastern midnight including both daylight saving transitions',()=>{
     assert.equal(nextMidnight(iso),Date.parse(midnight))
     assert.equal(today(new Date(nextMidnight(iso)-1)),iso)
     assert.notEqual(today(new Date(nextMidnight(iso))),iso)
+  }
+})
+
+test('site clocks handle fractional offsets and different local dates',()=>{
+  const clock = siteClock('Asia/Kathmandu')
+  assert.equal(clock.nextMidnight('2026-12-24'),Date.parse('2026-12-24T18:15Z'))
+  assert.equal(clock.today(new Date('2026-12-24T19:00Z')),'2026-12-25')
+})
+
+test('second home starts independently without readings or inherited events',()=>{
+  const park = loadSite('park-ave',null)
+  const other = loadSite('ferguson',null)
+  assert.notEqual(park.assets,other.assets)
+  assert.notEqual(park.port,other.port)
+  assert.equal(other.readings,null)
+  assert.equal(other.display.readingsLabel,null)
+  assert.equal(other.source,undefined)
+  assert.equal(resolve('Automatic','2026-12-25',other.display.calendar),undefined)
+  assert.equal(resolve('Christmas','2026-12-25',other.display.calendar),undefined)
+  assert.throws(()=>loadSite('missing-site'))
+  assert.throws(()=>loadSite('../park-ave'))
+})
+
+test('a private schedule replaces only the selected home calendar',async()=>{
+  const {mkdtempSync,mkdirSync,writeFileSync,rmSync} = await import('node:fs')
+  const {tmpdir} = await import('node:os')
+  const root = mkdtempSync(tmpdir()+'/twin-calendar-')
+  try {
+    mkdirSync(root+'/ferguson')
+    const event = {name:'Example', priority:'personal', date:'12-25', asset:'example.glb'}
+    writeFileSync(root+'/ferguson/scenes.json',JSON.stringify([event]))
+    const pick = id => resolve('Automatic','2026-12-25',loadSite(id,root).display.calendar)
+    assert.deepEqual(pick('ferguson'),event)
+    assert.equal(pick('park-ave').name,'Christmas')
+  } finally {
+    rmSync(root,{recursive:true})
   }
 })

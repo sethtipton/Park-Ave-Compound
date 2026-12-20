@@ -4,12 +4,16 @@ import {readFileSync,existsSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {feed} from './tools/feed.mjs'
 
+import {loadSite} from './tools/site.mjs'
+const {display,assets,port,readings} = loadSite()
+
 function localConfig(){
-  const map='.local/sensors.json'
-  const sensors=JSON.parse(readFileSync(existsSync(map)?map:'sensors.example.json','utf8'))
+  const map='.local/'+readings.sensors
+  const file = existsSync(map) ? map : readings.example
+  const sensors = file ? JSON.parse(readFileSync(file,'utf8')) : []
   if(!sensors.every(s=>typeof s.label==='string' && /^(sensor|weather)\.[a-z0-9_]+$/.test(s.id)))
-    throw Error('Check sensor labels and entity IDs in .local/sensors.json')
-  const path=homedir()+'/.config/park-ave-digital-twin/connection'
+    throw Error('Check sensor labels and entity IDs in '+map)
+  const path=homedir()+'/.config/'+display.id+'-digital-twin/connection'
   const [base,token]=existsSync(path)?readFileSync(path,'utf8').trim().split(/\r?\n/):[]
   let url
   if(base&&token){
@@ -22,10 +26,18 @@ function localConfig(){
   return {url,token,sensors}
 }
 export default defineConfig({
-  server:{host:'127.0.0.1',port:4478,strictPort:true,cors:false,fs:{allow:[process.cwd()],deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/.local/**']}},
+  cacheDir:'node_modules/.vite-'+display.id,
+  publicDir:assets,
+  define:{__SITE__:JSON.stringify(display)},
+  build:{outDir:'dist/'+display.id},
+  server:{host:'127.0.0.1',port,strictPort:true,cors:false,fs:{allow:[process.cwd()],deny:['**/profiles/**','**/public/**',process.cwd()+'/dist/**','**/tools/**','**/sensors.example.json','.env','.env.*','*.{crt,pem}','**/.git/**','**/.local/**']}},
   plugins:[react(),{
     name:'local-readings',
     configureServer(server){
+      if(!readings){
+        server.middlewares.use('/readings',(_req,res)=>res.writeHead(404).end())
+        return
+      }
       const clients=new Set()
       let latest
       const stop=feed(localConfig(),snapshot=>{

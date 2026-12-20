@@ -1,20 +1,26 @@
-import entries from './scenes.json' with {type:'json'}
-
-type Entry = {
+export type Entry = {
   name: string, priority: string, asset?: string, start?: string, end?: string,
   rule?: string, date?: string | null, daysBefore?: number
 }
-export const available = entries.filter(entry => entry.asset)
-const eastern = new Intl.DateTimeFormat('sv-SE', {
-  timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'
-})
-export const today = (now = new Date()) => eastern.format(now)
 const day = 86400000
 
-export function nextMidnight(iso: string) {
-  // New York midnight falls at 04:00 or 05:00 UTC. Check the new day's offset.
-  const early = Date.parse(iso) + day + 4 * 3600000
-  return today(new Date(early)) === iso ? early + 3600000 : early
+export function siteClock(timeZone: string) {
+  const formatter = new Intl.DateTimeFormat('sv-SE', {
+    timeZone, year:'numeric', month:'2-digit', day:'2-digit'
+  })
+  const today = (now = new Date()) => formatter.format(now)
+  function nextMidnight(iso: string) {
+    // Find the first millisecond of the next local date, including DST changes.
+    let low = Date.parse(iso)
+    let high = low + 2 * day
+    while (high - low > 1) {
+      const mid = Math.floor((low + high) / 2)
+      if (today(new Date(mid)) <= iso) low = mid
+      else high = mid
+    }
+    return high
+  }
+  return {today,nextMidnight}
 }
 
 export function matches(entry: Entry, iso: string) {
@@ -38,7 +44,7 @@ export function matches(entry: Entry, iso: string) {
   return start <= end ? md >= start && md <= end : md >= start || md <= end
 }
 
-export function resolveScene(mode: string, iso: string, calendar: Entry[] = entries) {
+export function resolveScene(mode: string, iso: string, calendar: Entry[]) {
   if (mode === 'Original') return
   if (mode !== 'Automatic') return calendar.find(e => e.asset && e.name === mode)
   for (const priority of ['personal','holiday','season']) {
