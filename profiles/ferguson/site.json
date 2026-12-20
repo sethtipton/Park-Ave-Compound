@@ -1,10 +1,15 @@
 {
-  "title": "Ferguson Rd · Test model",
+  "title": "Ferguson Road",
   "port": 8113,
   "timeZone": "America/New_York",
-  "model": "sample.glb",
+  "model": "ferguson.glb",
+  "source": "~/Desktop/Personal/Houses/8113 Ferguson Rd/Blender/8113_V1.blend",
+  "solar": {"latitude":41.24,"longitude":-81.35,"bearing":250},
   "readings": null,
   "views": {
-    "Home view": {"x":9, "z":16, "grade":0, "aimX":0, "aimY":1.7, "aimZ":0}
+    "Front lawn": {"x":-10, "y":5.1, "z":30, "aimX":0, "aimY":3.1, "aimZ":3},
+    "Driveway": {"x":22, "y":3, "z":24, "aimX":3, "aimY":3, "aimZ":3},
+    "Backyard": {"x":11, "y":5, "z":-31, "aimX":0, "aimY":3.2, "aimZ":-2},
+    "Above": {"x":-13, "y":35, "z":22, "aimX":0, "aimY":-1.4, "aimZ":0}
   }
 }

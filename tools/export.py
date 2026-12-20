@@ -11,7 +11,12 @@ window = bpy.context.window
 scene = window.scene = data.scenes['Scene']
 window.view_layer = scene.view_layers['ViewLayer']
 scene.frame_set(2)
-assert abs(scene.unit_settings.scale_length - .0254) < 1e-7, "Expected inches"
+ferguson=sys.argv[-1]=='ferguson'
+unit=1 if ferguson else .0254
+assert abs(scene.unit_settings.scale_length-unit)<1e-7, 'Unexpected source units'
+if ferguson:
+    import runpy
+    runpy.run_path(str(Path(__file__).with_name('ferguson.py')))['prepare'](scene)
 graph = bpy.context.evaluated_depsgraph_get()
 roots = {obj.name: root.name for root in scene.collection.children for obj in root.all_objects}
 meshes, placements = {}, {}
@@ -58,9 +63,11 @@ target = window.scene = data.scenes.new('Assembled derivative')
 for key, (mesh, matrix, source_id) in placements.items():
     part = data.objects.new('part_' + key, mesh)
     target.collection.objects.link(part)
-    part.matrix_world = Matrix.Scale(.0254, 4) @ matrix
+    part.matrix_world = Matrix.Scale(unit, 4) @ matrix
     part['twin_id'] = source_id
     part['key'] = key
+    if ferguson and mesh.name.startswith('Ferguson | Presentation ground'):
+        part['ground']=True
 bpy.context.view_layer.update()
 output = Path(sys.argv[sys.argv.index('--') + 1])
 temp = output.with_suffix('.next.glb')
@@ -73,4 +80,4 @@ with temp.open('rb') as stream:
     model = json.loads(stream.read(length))
     assert placements and {n['extras']['key'] for n in model['nodes']} == set(placements)
 temp.replace(output)
-print(f"Verified {len(placements)} placements, {len(model['images'])} images, {total} bytes")
+print(f"Verified {len(placements)} placements, {len(model.get('images',[]))} images, {total} bytes")

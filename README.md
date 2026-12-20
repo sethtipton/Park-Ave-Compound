@@ -4,18 +4,24 @@ One local viewer with independent home profiles. Only 447 at Park Avenue has rea
 
 ## Run on the Mac
 
+Double-click **Open Park Avenue.command** or **Open Ferguson.command** on this Mac. Each opens its existing local dashboard or starts it first. Keep the terminal open while using the viewer.
+
+Ambient opens on the first camera with site-local time. Tap Explore to move around, choose cameras, set lighting and select any available scenes. Drag to orbit, pinch or scroll to zoom, and pan with two fingers or the right mouse button. Tap the active view to reset it. Ambient returns to the first camera and clears temporary date previews. Manual lighting and scene choices stay local to that home. Choose Auto and Automatic for real-time behavior.
+
 Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `npm ci` once after cloning.
 
 - `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.33_447_Birthday.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
 
-- `npm run ferguson` starts a separate [sample viewer](http://127.0.0.1:8113/) with a generated house, one camera and an empty calendar. First launch uses Blender in the background to generate the sample. No property source or Home Assistant connection is used.
+- `npm run ferguson` serves the actual [Ferguson viewer](http://127.0.0.1:8113/) with four exterior views. It works offline and starts without readings.
+- `TWIN_SITE=ferguson npm run model` exports the existing 8113_V1.blend through the shared pipeline. Use FERGUSON_SOURCE for a relocated copy of that same file. The [import pass](tools/ferguson.py) is specific to its 475 named surfaces. It normalizes axes and scale from HOVER page 5, skips the default cube, assigns repeatable derivative IDs, and adds plain materials, flat opening fills and a presentation ground. The original remains unchanged. Solar position uses approximate Streetsboro coordinates and the footprint compass, not a survey.
+- `npm run gift` on the Mac creates **dist/Ferguson Display.zip** from the Ferguson build only. Review the Ferguson calendar and public assets before copying. The [setup guide](FERGUSON.md) is included in the archive. Keep the entire dist directory on the development machine. It also contains Park Avenue.
 
 ### Choosing a home
 
-Leave `TWIN_SITE` unset for Park Avenue. Use `TWIN_SITE=ferguson npm run build` for the second build after generating the sample. Each server serves its own `public/<site>/` assets. Each build goes into `dist/<site>/`. Keep both private. The static build has no readings service. Unknown site IDs fail at startup.
+Leave `TWIN_SITE` unset for Park Avenue. Use `TWIN_SITE=ferguson npm run build` for the second build after exporting the house. Each server serves its own `public/<site>/` assets. Each build goes into `dist/<site>/`. Keep both private. The static build has no readings service. Unknown site IDs fail at startup.
 
-Each folder in [profiles](profiles) supplies a site.json and scenes.json. Restart the relevant dev server after editing either file. The first named view opens on launch. Coordinates are meters, Y up, with the camera six feet above grade. Set readings to null to skip the server connection, sensor config and browser subscription. Credentials for an enabled site live in `~/.config/<site>-digital-twin/connection`. Use a separate sensor map for each home.
+Each folder in [profiles](profiles) supplies a site.json and scenes.json. Restart the relevant dev server after editing either file. The first named view opens on launch. Coordinates are meters, Y up, with the camera six feet above grade unless an explicit y is provided. A null readings profile without a private sensors.json skips the connection and browser subscription. Credentials for an enabled site live in `~/.config/<site>-digital-twin/connection`. Use a separate sensor map for each home.
 
 For private dates, copy that home's scenes.json into `.local/<site>/scenes.json` and edit the copy. It replaces the full schedule for that home, including for scene exports. It stays out of Git but is visible in the local viewer and its build. Restart after edits.
 
@@ -23,7 +29,7 @@ For private dates, copy that home's scenes.json into `.local/<site>/scenes.json`
 
 Save in Blender, run `npm run model` in another terminal, then refresh. React and CSS edits hot reload. The exporter opens Scene / ViewLayer in background Blender, converts inches to meters, retains placement IDs and reuses evaluated meshes. It replaces the GLB only after a placement check. No Blender save or watcher. As in the earlier study, procedural noise finishes use approximate diffuse colors. The private model and generated assets are excluded from Git.
 
-## Optional Home Assistant setup
+## Optional Home Assistant setup for Park Avenue
 
 1. Copy `sensors.example.json` to `.local/sensors.json` if missing (create `.local` first). Edit that one local file to choose 447 labels and entity IDs. Use sensor states or the temperature attribute of a weather entity. Restart the dev server after configuration changes.
 2. In an existing least-privileged Home Assistant account with access to those readings, go to **Profile → Security → Long-lived access tokens**. Keep the token private. Prefer the HTTPS address of your trusted Home Assistant server.

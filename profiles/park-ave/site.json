@@ -10,6 +10,7 @@
   "readings": {"label":"447 Park Ave","sensors":"sensors.json","example":"sensors.example.json"},
   "views": {
     "Front yard": {"x":-30, "z":5, "grade":0.1386, "aimX":-12, "aimY":3.65, "aimZ":-0.85},
-    "Back yard": {"x":17, "z":5, "grade":0.1437, "aimX":1, "aimY":3.65, "aimZ":-1.15}
+    "Back yard": {"x":17, "z":5, "grade":0.1437, "aimX":1, "aimY":3.65, "aimZ":-1.15},
+    "Overview": {"x":-41, "y":30, "z":20, "aimX":-5, "aimY":2, "aimZ":-1.5}
   }
 }

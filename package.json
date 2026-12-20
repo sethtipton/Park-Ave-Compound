@@ -7,11 +7,12 @@
  },
  "scripts": {
   "dev": "vite",
-  "ferguson": "TWIN_SITE=ferguson node tools/model.mjs sample && TWIN_SITE=ferguson vite",
+  "ferguson": "TWIN_SITE=ferguson vite",
   "model": "node tools/model.mjs",
   "test": "node --experimental-strip-types --test tools/*.test.mjs",
   "build": "tsc --noEmit && vite build",
-  "scene": "node tools/model.mjs scene"
+  "scene": "node tools/model.mjs scene",
+  "gift": "TWIN_SITE=ferguson npm run build && node tools/gift.mjs"
  },
  "dependencies": {
   "@react-three/fiber": "^9.4.0",
