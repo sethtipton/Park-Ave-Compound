@@ -20,7 +20,7 @@ try{
 }catch{
   console.warn('Check the Ferguson connection and sensors.json. Starting without readings.')
 }
-const types={'.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary'}
+const types={'.json':'application/json','.jpg':'image/jpeg','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary'}
 const server=createServer((req,res)=>{
   if(req.method!=='GET'||req.headers.host!==host||(req.headers.origin&&req.headers.origin!=='http://'+host)){
     res.writeHead(403).end();return
@@ -31,7 +31,7 @@ const server=createServer((req,res)=>{
     return
   }
   if(path==='/readings'&&stream)return stream.handle(req,res)
-  if(!/^\/(ferguson\.glb|assets\/[\w-]+\.(js|css)|scenes\/[\w-]+\.glb)$/.test(path)||!existsSync(join(root,path))){
+  if(!/^\/(ferguson\.glb|surroundings\.glb|memories\/(album\.json|(porch|lake|garden|[0-9]{4})\.jpg)|assets\/[\w-]+\.(js|css)|scenes\/[\w-]+\.glb)$/.test(path)||!existsSync(join(root,path))){
     res.writeHead(404).end();return
   }
   res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':'no-cache'})

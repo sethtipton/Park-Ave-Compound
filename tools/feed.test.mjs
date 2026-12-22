@@ -47,6 +47,7 @@ test('filtered snapshot, deltas, removal, disconnect and renewed subscription',{
     'sensor.other':{s:'hidden'}
   }})
   assert.deepEqual(rows,[{label:'Room',value:'70',unit:'°F'},{label:'Outside',value:'32',unit:'°F'}])
+  assert.deepEqual(messages.at(-1).weather,{condition:"rainy"})
   const change=await event({c:{'sensor.room':{'+':{s:'71'}},'weather.local':{'+':{a:{temperature:0}}}}})
   assert.equal(change[0].unit,'°F')
   assert.equal(change[0].value,'71')
@@ -56,6 +57,7 @@ test('filtered snapshot, deltas, removal, disconnect and renewed subscription',{
   assert.equal((await event({r:['sensor.room']}))[0].value,'Unavailable')
   ws.terminate()
   const offline=await next()
+  assert.equal(offline.weather,undefined)
   assert.equal(offline.status,'Disconnected')
   assert.deepEqual(offline.rows.map(r=>r.value),['—','—'])
   ws=await subscribe()

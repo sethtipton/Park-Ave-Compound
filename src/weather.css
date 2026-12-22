@@ -1,0 +1,25 @@
+.explore nav{z-index:4}
+.wx-toggle{background:#092a32ad;border:1px solid #ffffff6b;backdrop-filter:blur(14px);min-height:48px}
+.wx-toggle:hover,.wx-toggle[aria-expanded=true]{background:#153f3c}
+.wx-toggle em{font:500 12px system-ui;text-transform:capitalize;color:#ffdcac;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.weather section{position:absolute;right:0;top:calc(100% + 12px);width:min(366px,100vw - 2 * var(--edge));max-height:calc(100dvh - var(--edge) - 89px);overflow:auto;overscroll-behavior:contain;padding:12px 21px 19px;color:#fffdf5;background:linear-gradient(145deg,#133d40f5,#10282bf7);border-radius:25px;border:1px solid #ffffff38;box-shadow:0 14px 55px #07181857;backdrop-filter:blur(22px)}
+.weather header,.wx-mode,.wx-condition{display:flex;align-items:center}
+.weather h2{margin:0 auto 0 0;font:26px Georgia,serif}
+.weather header button{padding:0 10px;color:#ffdbab;font-size:13px}
+.weather header button:last-child{font:26px system-ui;color:white;width:44px;margin-right:-10px}
+.weather section button:hover{background:#ffffff18}
+.wx-mode{margin:9px 0 16px;background:#061d2188;padding:3px;border-radius:24px}
+.wx-mode button{min-height:42px;flex:1;padding:0 6px;font-size:13px}
+.wx-mode button[aria-pressed=true],.wx-mode button[aria-pressed=true]:hover{background:#fffaf0;color:#163b37}
+.wx-condition{justify-content:space-between;margin-bottom:15px;font-weight:500}
+.wx-condition select{background:#ffffff14;border:1px solid #ffffff36;padding-inline:14px;min-width:136px;font-size:14px;color-scheme:dark}
+.wx-condition option{background:#173f39}
+.wx-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:21px;row-gap:6px;border-top:1px solid #ffffff24;padding-top:16px}
+.wx-range{display:flex;flex-wrap:wrap;align-items:center;font-size:13px;min-width:0}
+.wx-range b{margin-left:auto;color:#ffdaaa;font:600 12px system-ui;font-variant-numeric:tabular-nums}
+.wx-range input{width:100%;margin:0;height:39px;min-height:39px;padding:0;accent-color:#ffcd8a;max-width:none;touch-action:pan-y}
+.weather p{font-size:14px;line-height:1.55;color:#c8dedb}
+.weather strong{text-transform:capitalize;color:#ffdaaa}
+@media(max-width:940px){.wx-toggle em{display:none}.explore aside,.explore .offline{max-width:calc(100vw - 400px)}}
+@media(max-width:670px){.wx-toggle span{display:none}.wx-toggle{padding:0;width:44px;min-height:44px}.weather section{padding:10px 14px 12px}.wx-grid{column-gap:12px}.explore aside,.explore .offline{max-width:90vw}.explore h1{max-width:calc(100vw - 245px);font-size:10px;letter-spacing:.11em}.explore h1 svg{display:none}}
+@media(max-width:375px){.wx-range{font-size:11px}.wx-range b{font-size:10px}}

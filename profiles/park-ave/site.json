@@ -1,5 +1,5 @@
 {
-  "title": "Park Avenue",
+  "title": "447 Park Ave",
   "solar": {"latitude":41.1561,"longitude":-81.3632,"bearing":22.52},
   "fixtures": [{"id":"447.front-door.01","mesh":"0583a7e4-19ab-4f9a-943d-0874936fdc40","diffuser":"5ca89fb7-0aed-4df2-ab17-00be8a0a0d4f","position":[-11.18,2.718,-3.786]}],
   "port": 4478,

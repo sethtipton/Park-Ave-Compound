@@ -1,18 +1,21 @@
 {
-  "title": "Ferguson Road",
+  "title": "8113 Ferguson Rd",
+  "manualScenes": ["Christmas"],
   "port": 8113,
   "timeZone": "America/New_York",
   "model": "ferguson.glb",
-  "source": "~/Desktop/Personal/Houses/8113 Ferguson Rd/Blender/8113_V3_Exterior_Detail.blend",
-  "solar": {"latitude":41.212,"longitude":-81.359,"bearing":250,"previewBearing":307},
+  "source": "~/Desktop/Personal/Houses/8113 Ferguson Rd/Blender/8113_V22_Birthday_Porch.blend",
+  "solar": {"latitude":41.212,"longitude":-81.359,"bearing":250.43,"previewBearing":307,"hazeRange":305},
   "variantPrefix":"8113 | ",
   "readings": null,
-  "accentLights": [[6.16,1.88,7.16],[11.85,1.88,7.16],[-0.3,1.96,5.45],[-11.85,1.8,6.87]],
+  "accentLights": [[6.16,1.88,7.16],[11.85,1.88,7.16],[-0.3,1.96,5.45],[-11.85,1.8,6.87],[-4.65,-0.17,-3.61],[9.2,0.36,-7.15],[-10.01,2.42,-3.59]],
   "views": {
     "Front lawn": {"x":3, "y":2.5, "z":29, "aimX":0, "aimY":3.1, "aimZ":3},
-    "Driveway": {"x":22, "y":3, "z":24, "aimX":3, "aimY":3, "aimZ":3},
     "Porch": {"x":-3, "y":1.65, "z":15, "aimX":1, "aimY":1.65, "aimZ":5},
-    "Backyard": {"x":-2, "y":5, "z":-38, "aimX":0, "aimY":3.2, "aimZ":-2},
+    "Backyard": {"x":-2, "y":2.6, "z":-31, "aimX":-1, "aimY":1.65, "aimZ":-4},
+    "Deck": {"x":-4, "y":3.9, "z":-16, "aimX":-6, "aimY":1, "aimZ":-6},
+    "Solar": {"x":14.8, "y":1.3, "z":-30, "aimX":14.8, "aimY":-3.15, "aimZ":-16.9},
+    "Lake": {"x":-4, "y":3.15, "z":-7.65, "aimX":-5, "aimY":-4.4, "aimZ":-40},
     "Above": {"x":-2, "y":73, "z":22, "aimX":0, "aimY":-1.4, "aimZ":0}
   }
 }

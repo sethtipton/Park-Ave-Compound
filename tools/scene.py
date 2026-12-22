@@ -7,16 +7,30 @@ name, path = sys.argv[-2:]
 dest = Path(path)
 temp = dest.with_suffix('.next.glb')
 win = bpy.context.window
-scene = win.scene = bpy.data.scenes['Scene']
-layer = win.view_layer = scene.view_layers[name]
+context = name == 'Site | Surroundings'
+if context:
+    assert bpy.data.collections[name]['site'] == sys.argv[-3]
+scene = win.scene if context else bpy.data.scenes['Scene']
+win.scene = scene
+layer = win.view_layer = scene.view_layers['ViewLayer' if context else name]
 layer.use = True
 layer.update()
 assets = list(bpy.data.collections[name].all_objects)
-unit=1 if scene.get('ferguson_revision') else .0254
+if context:
+    # Let artists disable a backdrop collection without deleting placements.
+    assets=[o for o in assets if o.visible_get(view_layer=layer) and not o.hide_render]
+    assert all(not o.library and o.type in {'MESH','EMPTY'} for o in assets)
+unit=1 if context or scene.get('ferguson_revision') else .0254
 assert abs(scene.unit_settings.scale_length - unit) < 1e-7
 ids = {obj['twin_id'] for obj in assets}
 assert assets and len(ids) == len(assets)
 bpy.ops.object.select_all(action='DESELECT')
+if context:
+    # Browser sampling uses the current terrain, including later slider edits.
+    for obj in assets:
+        if 'preview_grade_m' in obj:
+            obj.delta_location.z -= obj['preview_grade_m']
+    layer.update()
 for obj in assets:
     assert obj.visible_get(view_layer=layer) and not obj.hide_render
     assert not obj.parent or obj.parent in assets
@@ -35,7 +49,7 @@ for obj in assets:
     obj.select_set(True)
 layer.update()
 assert bpy.ops.export_scene.gltf(filepath=str(temp),use_selection=True,use_active_scene=True,
-    export_animations=False,export_extras=True,export_lights=True,export_apply=True)=={'FINISHED'}
+    export_animations=False,export_extras=True,export_lights=True,export_apply=not context)=={'FINISHED'}
 with temp.open('rb') as file:
     magic, version, total, size, kind = struct.unpack('<4sIII4s',file.read(20))
     assert magic==b'glTF' and version==2 and kind==b'JSON' and total==temp.stat().st_size

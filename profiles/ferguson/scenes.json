@@ -1,5 +1,16 @@
 [
-  {"name":"Halloween","priority":"holiday","start":"10-15","end":"10-31","asset":"halloween.glb"},
-  {"name":"Christmas","priority":"holiday","start":"12-01","end":"12-31","asset":"christmas.glb"},
-  {"name":"Birthday","priority":"personal","date":null,"asset":"birthday.glb","colors":["#067368","#d64141","#ffc457"]}
+  {
+    "name": "Halloween",
+    "priority": "holiday",
+    "start": "10-15",
+    "end": "10-31",
+    "asset": "halloween.glb"
+  },
+  {
+    "name": "Christmas",
+    "priority": "holiday",
+    "start": "12-01",
+    "end": "12-31",
+    "asset": "christmas.glb"
+  }
 ]

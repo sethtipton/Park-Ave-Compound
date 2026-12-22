@@ -8,15 +8,25 @@ Double-click **Open Park Avenue.command** or **Open Ferguson.command** on this M
 
 Ambient opens on the first camera with site-local time. Tap Explore to move around, choose cameras, set lighting and select any available scenes. Drag to orbit, pinch or scroll to zoom, and pan with two fingers or the right mouse button. Tap the active view to reset it. Ambient returns to the first camera and clears temporary date previews. Manual lighting and scene choices stay local to that home. Choose Auto and Automatic for real-time behavior.
 
+Explore eases between presets along curved paths. Select another view to redirect from the current position or start dragging, pinching or scrolling to take control. System reduced motion skips flights. During **Loading…**, the current decorations remain visible while the next asset downloads, shaders compile and textures upload. The surroundings change color in step with the decorations. A failed scene load returns to Original.
+
 Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `npm ci` once after cloning.
 
 - `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.33_447_Birthday.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
 
-- `npm run ferguson` serves the actual [Ferguson viewer](http://127.0.0.1:8113/) with five exterior views. It works offline and starts without readings.
-- `TWIN_SITE=ferguson npm run model` exports the meter-scale 8113_V3_Exterior_Detail.blend. Use FERGUSON_SOURCE for a relocated copy. The V1 normalization pass only applies to the old shell. Use an incremented V3 copy for further work. See the [authoring notes](../../Project%20Support/Ferguson/v3/README.md) and [tree credits](FERGUSON.md).
-- Run `TWIN_SITE=ferguson npm run scene -- Christmas` and repeat for Halloween and Birthday. Each comes from its own 8113 collection. The private .local/ferguson/scenes.json replaces the public template. Restart Vite and rebuild the gift after edits. Never commit the personal schedule. Porch lights and manual sunlight are visual previews. Auto uses approximate solar orientation.
+- `npm run ferguson` serves the actual [Ferguson viewer](http://127.0.0.1:8113/) with eight exterior views, including Deck and Solar. It works offline and starts without readings.
+- `TWIN_SITE=ferguson npm run model` exports the meter-scale 8113_V22_Birthday_Porch.blend. Use FERGUSON_SOURCE for a relocated copy. V8 exports include baked shading and a treeline mask. Re-export after moving architecture or trees. The V1 normalization pass only applies to the old shell. Use an incremented V18 copy for further work. See the [authoring notes](../../Project%20Support/Ferguson/v18/README.md) and [tree credits](FERGUSON.md).
+- Run `TWIN_SITE=ferguson npm run scene -- Christmas` and repeat for Halloween and Birthday. The Birthday export uses the shared 8113 collection for private entries with garden and heritage designs. Ferguson has no generic birthday selection. The private .local/ferguson/scenes.json replaces the public template. Restart Vite and rebuild the gift after edits. Never commit the personal schedule. Porch lights and manual sunlight are visual previews. Auto uses approximate solar orientation.
 - `npm run gift` on the Mac creates **dist/Ferguson Display.zip** from the Ferguson build only. Review the Ferguson calendar and public assets before copying. The [setup guide](FERGUSON.md) is included in the archive. Keep the entire dist directory on the development machine. It also contains Park Avenue.
+
+### Weather on either dashboard
+
+Choose **Explore → Weather**. Start with Manual and a preset, then drag any slider. Wind direction is the direction it comes from, clockwise from north. Wind speed is in mph, and the transition time controls weather changes in seconds. Other sliders are visual percentages. Choose Disabled for the ordinary sky or Reset to restore Automatic with a three-second transition and clear the manual settings. Weather persists separately per site and runs in Ambient too.
+
+Automatic selects the first usable [weather entity](https://contributors.home-assistant.io/core/entities/weather/) in the existing private sensor list. The same filtered [WebSocket subscription](https://contributors.home-assistant.io/core/internals/websocket-api/) provides current conditions. The adapter sends a recognized condition, supported wind speed converted to mph, bearing and cloud coverage when present. No additional connection or write access is needed. If the source disappears, Automatic eases back to clear and Manual still works. Effects interpret conditions. No depth, precipitation rate or forecast is reported as measured. Hail uses the mixed preset, and thunderstorms have no flashing effect.
+
+The display uses one optional draw per precipitation type and caches directional shadows while orbiting. Wind-only motion runs at a lower cadence. Reduced motion pauses drifting particles and foliage. Ferguson's web export samples its broadleaf cards at a lower resolution while preserving the Blender masters. Re-export with the matching site profile after a source change.
 
 ### Choosing a home
 
@@ -78,7 +88,7 @@ Choose **Automatic** in the Scene menu to use today's New York date. **Original*
 
 ## Birthday and animation
 
-Choose **Birthday**, **Remy's birthday** or **Ellis's birthday** manually. All use one birthday.glb. In the site's calendar set `collection` to `Birthday` for aliases. Set `person`, optional numeric `age`, three hex `colors` and optional `date` in MM-DD format. Omit age unless known. Keep personal dates in the private calendar. Restart after editing. The GLB contains a blank cloth mesh. The browser draws the words at runtime.
+At Park Avenue choose **Birthday**, **Remy's birthday** or **Ellis's birthday** manually. All use one birthday.glb. In the site's calendar set `collection` to `Birthday` for aliases. Set `person`, optional numeric `age`, three hex `colors` and optional `date` in MM-DD format. Omit age unless known. Keep personal dates in the private calendar. Restart after editing. The GLB contains a blank cloth mesh. The browser draws the words at runtime.
 
 [season.ts](src/season.ts) loads one variant, reverses the previous effect and restores its original placements before mounting the next. [decor.ts](src/decor.ts) reads exported Blender properties. Put the pivot at the anchor and set the root object's string property `role`. Use `grow` for a small overshoot, `fade` for opacity, `balloon` for tethered rise and sway, `banner` for a top-anchored UV mesh, and `lantern` for flickering emissive parts and a small point light. Give each animated flame its own material. A numeric `delay` from 0 to 0.4 staggers growth. Materials tagged with integer `palette` 0–2 take the event colors. A replacement root uses its planting pivot and `replaces_twin_id`.
 
@@ -89,3 +99,19 @@ For C9 arrays keep `bulb_spacing_inches`, a constant-offset Array modifier and `
 No exterior entity was identified in the connected installation. The Park Avenue profile associates fixture `447.front-door.01` with the opal diffuser's material and object UUIDs and the local light position in GLB meters. To enable it after confirming the physical circuit, create `.local/park-ave/lights.json` as a JSON array of records with fields `fixture` (that logical ID), `id` (verified light or switch entity) and `label` (unique display name). Restart the local server. Do not put the entity ID in the tracked site profile.
 
 The existing subscription carries the confirmed state, brightness and RGB when supplied. Unknown, unavailable and disconnected states produce no light. Night mode only simulates the windows, sky and ambient lighting. It cannot switch the sconce on. A missing map leaves the fixture unconnected.
+
+## Surroundings
+
+The two [editable Blender companions](../../Project%20Support/Surroundings/README.md) link their own property for scale. Save a companion and run `npm run surroundings` for Park Avenue or `TWIN_SITE=ferguson npm run surroundings` for Ferguson. Refresh to load the optional site-local `surroundings.glb`. This works with Ambient, Explore, solar lighting and seasonal previews. Keep the linked reference out of the export. The static backdrop meshes are batched in the browser. Sky haze and the far clipping plane adapt to camera distance.
+
+## Browser tours
+
+Run **Home Wi-Fi Tours.command** on the Mac while connected to your trusted network. Open the printed address on a device on the same network. The address changes each start. This HTTP menu on port 4480 offers both houses without any private readings. Avoid shared or public Wi-Fi. Use **Stop Wi-Fi Tours.command** to finish.
+
+For travel, **Share Both for Seven Days.command** opens a temporary chooser and two separate house links. Keep the menu link for yourself. Send the individual park or lake link to share only that tour. The Terminal window prints the links and expiry, also saved privately in .local/trip-links.txt. Running the command again generates different links. Keep the Mac online and awake with that Terminal window open. A reboot, logout, network outage or tunnel failure can end access early. There is no permanent background service.
+
+For a shorter demo, **Share Ferguson for One Hour.command** starts a separate Ferguson-only tour. Both commands use a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). Requires cloudflared on the Mac. Copy the entire printed link, including the random path and trailing slash. The recipient needs only a WebGL2 browser. Keep the Mac awake, connected and the command running. Use **Stop Guest Sharing.command** to close all guest tunnels or Control-C in the corresponding window to stop one. Each launch creates a new address. Avoid concurrent sessions. These are short tests, with no uptime guarantee.
+
+Anyone with the complete guest link can access and save the geometry, textures and scenery. Ending the session blocks new downloads. A loaded scene or saved copy can remain usable. The link is a bearer secret. Keep it out of commits and project notes. Guest pages display the requested street addresses, approximate sun coordinates and generic holiday scenes and a Park Avenue birthday. Phones use the Camera, Light and Scene pickers. On 8113 Ferguson Rd, Christmas is a manual scene. The property profile manualScenes list applies to both local and guest calendars. The browser downloads the full-size model before the house appears. Geometry, textures, material names and architectural details can still identify a home.
+
+Both commands use a separate in-memory Vite build and explicit file maps. Never point the tunnel at Vite, the Wi-Fi menu, the gift package or a dashboard with readings. Park has three sample temperatures in its guest Home card. Ferguson has four mock climate controls and hourly water and energy views. No personal calendar, readings endpoint, private sensor map or Home Assistant connection is used. New Blender exports should be reviewed for identifying details before another share. Private remote access to live dashboards is a separate future step.

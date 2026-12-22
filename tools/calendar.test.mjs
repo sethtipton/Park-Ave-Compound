@@ -61,16 +61,18 @@ test('second home starts independently without readings or inherited events',()=
   assert.equal(other.readings,null)
   assert.equal(other.display.readingsLabel,null)
   assert.equal(other.display.model,'ferguson.glb')
-  assert.ok(other.source.endsWith('8113_V3_Exterior_Detail.blend'))
-  assert.equal(Object.keys(other.display.views).length,5)
+  assert.ok(other.source.endsWith('8113_V22_Birthday_Porch.blend'))
+  assert.deepEqual(Object.keys(other.display.views),['Front lawn','Porch','Backyard','Deck','Solar','Lake','Above'])
   assert.equal(other.display.fixtures,undefined)
   const schedule = other.display.calendar
-  assert.equal(resolve('Automatic','2026-12-25',schedule)?.name,'Christmas')
+  assert.equal(resolve('Automatic','2026-12-25',schedule),undefined)
+  assert.equal(resolve('Christmas','2026-12-25',schedule)?.name,'Christmas')
   assert.equal(resolve('Automatic','2026-10-21',schedule)?.name,'Halloween')
   assert.equal(resolve('Automatic','2026-01-12',schedule),undefined)
   assert.ok(!schedule.some(entry=>entry.person))
-  const personal = {...schedule.find(entry=>entry.name==='Birthday'),date:'10-21'}
-  assert.equal(resolve('Automatic','2026-10-21',[...schedule,personal])?.name,'Birthday')
+  assert.equal(resolve('Birthday','2026-10-21',schedule),undefined)
+  const personal = {name:'Personal event',priority:'personal',asset:'birthday.glb',date:'10-21'}
+  assert.equal(resolve('Automatic','2026-10-21',[...schedule,personal])?.name,personal.name)
   assert.throws(()=>loadSite('missing-site'))
   assert.throws(()=>loadSite('../park-ave'))
 })

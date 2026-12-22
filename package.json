@@ -12,7 +12,10 @@
   "test": "node --experimental-strip-types --test tools/*.test.mjs",
   "build": "tsc --noEmit && vite build",
   "scene": "node tools/model.mjs scene",
-  "gift": "TWIN_SITE=ferguson npm run build && node tools/gift.mjs"
+  "gift": "TWIN_SITE=ferguson npm run build && node tools/gift.mjs",
+  "surroundings": "node tools/model.mjs surroundings",
+  "wifi": "node tools/tours.mjs wifi",
+  "share:ferguson": "node tools/tours.mjs share-ferguson"
  },
  "dependencies": {
   "@react-three/fiber": "^9.4.0",

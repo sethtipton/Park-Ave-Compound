@@ -1,0 +1,141 @@
+.home-preview{position:absolute;z-index:2;left:var(--edge);width:min(624px,100vw - 2 * var(--edge));background:linear-gradient(120deg,#0b2c30ee,#102a2fe0);border:1px solid #ffffff40;backdrop-filter:blur(18px);border-radius:22px;box-shadow:0 8px 30px #06191d30;font-variant-numeric:tabular-nums;max-height:65dvh;overflow:auto}
+.ambient .home-preview{bottom:var(--edge);width:min(624px,100vw - 300px)}
+.explore .home-preview{top:calc(var(--edge) + 74px)}
+.explore .home-preview:not(.lake-home):has([aria-expanded=false]){width:auto;border-radius:28px}
+.home-preview .hp-toggle{display:block;width:100%;padding:13px 19px;text-align:left;border-radius:20px}
+.hp-toggle:hover{background:#ffffff09}
+.hp-heading,.hp-day div{display:flex;align-items:center;gap:9px}
+.hp-heading>span{font-size:12px;font-weight:500;color:#e9d7b6;padding-left:10px;border-left:1px solid #ffffff40}
+.hp-heading svg:last-child{margin-left:auto}
+.hp-toggle[aria-expanded=true] .hp-heading svg:last-child{transform:rotate(180deg)}
+.ambient .hp-toggle .hp-heading svg:last-child{transform:rotate(180deg)}
+.ambient .hp-toggle[aria-expanded=true] .hp-heading svg:last-child{transform:none}
+.hp-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 0;margin-top:12px;color:#d2dfde;font-size:12px;font-weight:450}
+.hp-stats strong{display:block;color:white;font-size:22px;font-weight:550;line-height:1.4}
+.hp-stats strong span{font-size:12px;font-weight:500}
+.hp-stats>span:first-child strong,.hp-legend span:first-child{color:#ffcf79}
+.hp-stats>span:nth-child(2) strong,.hp-legend span:last-child{color:#8de8db}
+.hp-stats>span:nth-child(4){border-left:1px solid #ffffff30;padding-left:13px}
+.hp-stats>span:nth-child(n+5){text-align:right}
+.hp-day{border-top:1px solid #ffffff26;padding:14px 19px 18px;font-size:13px}
+.hp-day div{justify-content:space-between}
+.hp-day svg{display:block;width:100%;margin-top:12px}
+.hp-day input{display:block;max-width:none;width:100%;padding:0;margin:0;accent-color:#ffcf79;min-height:32px}
+.hp-day div:last-child{font-size:11px;color:#cadad8}
+.ambient:has(.home-preview) output:not(:empty){bottom:auto;left:auto;right:var(--edge);top:var(--edge)}
+@media(max-width:850px){
+ .ambient .home-preview{bottom:calc(var(--edge) + 65px);width:min(624px,100vw - 2 * var(--edge))}
+}
+@media(max-width:570px){
+ .hp-stats{grid-template-columns:repeat(3,1fr)}
+ .hp-stats>span:nth-child(4){border:none;padding:0}
+ .hp-stats>span:nth-child(n+5){text-align:left}
+ .hp-stats strong{font-size:17px}
+ .explore .home-preview{top:92px}
+ .hp-day{font-size:12px}
+}
+@media(max-height:540px){
+ .ambient .home-preview{bottom:9px;max-height:55dvh;width:calc(100vw - 244px)}
+ .ambient .hp-toggle[aria-expanded=false] .hp-stats{display:none}
+ .hp-stats{grid-template-columns:repeat(3,1fr)}
+}
+.hp-flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.hp-flow span{display:flex;align-items:center;gap:5px}
+.hp-flow b{color:#ffcf79}
+.hp-flow span svg{display:inline;margin:0;width:17px;color:#ffcf79}
+.hp-flow div{width:100%;height:5px;background:#ffffff32;border-radius:5px}
+.hp-flow i{display:block;background:#ffcf79;border-radius:5px;height:100%}
+.hp-legend span:before{content:'';display:inline-block;border-top:2px solid;vertical-align:middle;width:15px;margin-right:7px}
+.hp-toggle:focus-visible{outline-offset:-4px}
+
+/* The Ferguson mockup keeps its adjustment buttons outside the heading button. */
+.lake-home .hp-stats{grid-template-columns:repeat(3,1fr)}
+.lake-home .hp-stats>span{text-align:left}
+.hp-tabs{display:flex;gap:4px;margin:0 12px 10px;background:#061c2185;padding:4px;border-radius:28px}
+.hp-tabs button{min-height:44px;flex:1;padding-inline:6px}
+.hp-tabs [aria-expanded=true]{background:#fff9ed;color:#123633}
+.hp-climate{padding:4px 18px 16px}
+.hp-climate header,.hp-climate>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hp-climate header,.hp-climate small,.lake-home footer{font:400 12px/1.4 system-ui;color:#bcd4d0;letter-spacing:normal;margin:0}
+.hp-climate header{padding-bottom:7px}
+.hp-climate>div{border-top:1px solid #ffffff21;min-height:60px}
+.hp-climate>div span{margin-right:auto;font-weight:600}
+.hp-climate small{display:block;margin-top:2px}
+.hp-climate button{width:44px;min-height:44px;background:#ffffff13;padding:0;font-size:22px;color:#ffdaaa}
+.hp-climate button:active{background:#ffffff30}
+.hp-climate button:disabled{opacity:.4}
+.hp-climate strong{min-width:52px;text-align:center;font-size:18px}
+.lake-home footer{padding-top:6px}
+.hp-reserves{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding-top:10px}
+.hp-reserves section{display:grid;gap:4px;padding:12px;background:#ffffff0b;border-radius:12px;min-width:0}
+.hp-reserves strong{font:500 23px system-ui;color:#8de8db}
+.hp-reserves span{color:#d3e3e1}
+.hp-reserves footer{grid-column:1/-1}
+.hp-reserves meter{width:100%;height:12px}
+.hp-reserves meter::-webkit-meter-optimum-value{background:#77dacb}
+.hp-water{margin-top:18px;flex-wrap:wrap}
+.hp-water span{color:#ffdaaa}
+.lake-home .hp-day input{min-height:44px}
+.lake-home:has(.hp-tabs){background:#0b292df7}
+@media(max-width:420px){
+ .hp-climate{padding-inline:12px}
+ .hp-climate>div{font-size:14px;gap:3px}
+ .hp-reserves{column-gap:7px}
+ .hp-reserves section{padding:9px}
+}
+@media(max-width:359px){
+}
+@media(max-height:540px){
+}
+.lake-home:has(.hp-tabs){max-height:calc(100dvh - 128px);width:min(560px,100vw - 2 * var(--edge))}
+.ambient .lake-home:has(.hp-tabs){max-height:calc(100dvh - 110px)}
+.lake-home .hp-day svg{max-height:120px}
+.lake-home .hp-flow{margin-bottom:12px}
+.lake-home .hp-tabs{position:sticky;top:0;background:#092325;z-index:1}
+@media(max-height:540px) and (min-width:541px){
+ .ambient .lake-home:has(.hp-tabs){max-width:calc(100vw - 255px);max-height:calc(100dvh - 30px)}
+}
+
+.lake-home:has(.hp-overview){max-width:480px}
+.explore .lake-home:has(.hp-overview){max-width:398px}
+.hp-overview{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff20;padding:9px 5px}
+.hp-overview button{display:grid;justify-items:start;justify-content:start;gap:3px;padding:4px clamp(8px,1vw,14px);border-radius:10px;min-width:0}
+.hp-overview button+button{border-left:1px solid #ffffff24;border-radius:0}
+.hp-overview button:hover,.hp-tabs button[aria-expanded=false]:hover{background:#ffffff0e}
+.hp-overview button:focus-visible{outline-offset:-2px}
+.hp-overview button>span:first-child,.hp-tabs button span{display:flex;gap:5px;align-items:center}
+.hp-overview svg,.hp-tabs svg{width:17px;height:17px}
+.hp-overview button:first-child svg{color:#ffcf79}
+.hp-overview button:nth-child(2) svg{color:#8edbff}
+.hp-overview button:last-child svg{color:#8de8db}
+.hp-overview strong{font-size:21px;font-weight:550}
+.hp-overview small,.hp-overview button>span:last-child,.hp-action small{font:450 12px/1.4 system-ui;color:#c8ddda;letter-spacing:normal;margin:0}
+.hp-action small{display:block}
+.lake-home .hp-alert{color:#ffb197!important}
+.lake-home .hp-stats{margin:0 0 10px}
+.lake-home .hp-action{display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1;font-size:14px;font-weight:550}
+.hp-action button,.hp-action select{min-height:44px;min-width:72px;color:#ffdaaa;background:#ffffff13;border:1px solid #ffffff24;border-radius:24px;color-scheme:dark}
+.hp-action button:hover{background:#ffffff25}
+.hp-action button[aria-checked=true]{background:#8de8db;color:var(--pine)}
+.hp-climate .hp-action{margin-bottom:12px}
+.hp-climate header span:first-child{margin-right:auto}
+.hp-climate header span:last-child{width:152px;text-align:center}
+.hp-climate header span:nth-child(2),.hp-climate b{width:54px;text-align:center}
+.hp-climate b{color:#8de8db}
+@media(max-width:420px){
+ .hp-climate header span:last-child{width:146px}
+ .hp-overview button{font-size:13px;padding-inline:6px}
+ .hp-overview strong{font-size:18px}
+ .hp-overview small,.hp-overview button>span:last-child{font-size:11px}
+ .hp-tabs button{font-size:13px}
+ .hp-climate header span:nth-child(2),.hp-climate b{width:40px}
+ .lake-home .hp-action{font-size:13px}
+}
+@media(max-width:365px){
+ .hp-overview strong small{display:block}
+ .hp-overview button>span:last-child{white-space:normal;text-align:left}
+ .hp-climate strong{min-width:36px;font-size:15px}
+ .hp-climate header span:last-child{width:130px}
+ .hp-climate button{flex-shrink:0}
+ .hp-climate small{font-size:11px}
+}

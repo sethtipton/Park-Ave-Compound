@@ -1,0 +1,148 @@
+/* Private Ferguson dashboard. Keep scene controls above the summary row. */
+.control-bar{
+  --glass:linear-gradient(140deg,#ffffff0e,transparent 50%),#09282bdc;
+  position:absolute;z-index:3;bottom:var(--bar-bottom);left:50%;transform:translateX(-50%);
+  width:min(1400px,100% - 2 * var(--edge));display:flex;align-items:end;
+  background:var(--glass);border:1px solid #ffffff45;border-radius:24px;
+  box-shadow:0 8px 32px #06191d45;backdrop-filter:blur(24px) saturate(145%);
+}
+.widgets{flex:1;min-width:0}
+.widget-row{display:flex;align-items:end}
+.widget{flex:1;min-width:0;max-height:calc(100dvh - 125px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.widget[data-widget="0"]{flex:1.28}
+.widget[data-widget="2"]{flex:1.12}
+.widget:has(.widget-title[aria-expanded=true]){
+  position:absolute;bottom:calc(100% + 10px);left:0;width:min(540px,100%);
+  max-height:calc(100dvh - var(--bar-height) - var(--bar-bottom) - var(--panel-top) - 12px);
+  background:#0c3033fa;box-shadow:0 8px 28px #06191d52;border-radius:21px;border:1px solid #ffffff45;
+}
+.widget[data-widget="1"]:has(.widget-title[aria-expanded=true]){left:50%;transform:translateX(-50%)}
+.widget[data-widget="2"]:has(.widget-title[aria-expanded=true]){left:auto;right:0}
+.display-actions{display:grid;gap:9px;padding:12px;border-left:1px solid #ffffff30;align-self:stretch;align-content:center}
+.control-bar .display-actions button{width:100%;min-height:52px;height:auto;font-size:14px;padding:0 15px;gap:8px}
+.display-actions svg{width:19px}
+main:has(.control-bar){--bar-height:160px;--bar-bottom:var(--bottom,20px);--panel-top:16px}
+.explore:has(.control-bar){--panel-top:calc(var(--top,var(--edge)) + 62px)}
+.control-bar:has(.widget-title[aria-expanded=true]) ~ .tools{visibility:hidden}
+main:has(.control-bar) .tools{bottom:calc(var(--bar-bottom) + var(--bar-height) + 12px)}
+.control-bar .widget-title[aria-expanded=false] svg:last-child{transform:rotate(-90deg)}
+.control-bar .widget-title[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+.widget.receiving{outline:2px solid #ffdaaa}
+.widget.folded>:not(.home-preview,.widget-head),.widget.folded .home-preview>:not(.widget-head){display:none}
+main .widgets .widget .lake-home.home-preview{position:static;width:100%;max-width:none;max-height:none;background:none;box-shadow:none;border:none;backdrop-filter:none;overflow:visible}
+.widget-head{display:flex;align-items:center;padding:1px 4px;position:sticky;top:0;z-index:2}
+.widget:has([aria-expanded=true]) .widget-head{background:#1b383b}
+.widget:not(.folded) .widget-head{border-bottom:1px solid #ffffff21}
+.widget-head button,.album-controls button,.appointment button{min-width:40px;min-height:44px;padding:0;gap:6px}
+.widget-head button:hover,.album button:hover,.agenda button:hover,.widget-picker button:hover,.widget-restore button:hover{background-color:#ffffff18}
+.widgets button:focus-visible{outline-offset:-3px}
+.widget-head svg{height:17px;width:17px}
+.widget-title:first-child{padding-left:14px}
+.widget-head .handle{cursor:grab;touch-action:none;min-width:34px;color:#d4e5e3}
+.handle svg{stroke-width:3}
+.widget-head .widget-title{flex:1;justify-content:flex-start}
+.widget-title svg:first-child{color:#ffdaa4}
+.widget-title svg:last-child{transform:rotate(90deg);width:14px}
+.widget-title[aria-expanded=true] svg:last-child,.ambient .widget-title[aria-expanded=false] svg:last-child{transform:rotate(-90deg)}
+.ambient .widget-title[aria-expanded=true] svg:last-child,.folded .widget-title svg:last-child{transform:rotate(90deg)}
+.agenda small,.album small,.widget-head .widget-title small{display:block;font:500 12px/1.4 system-ui;color:#d0e1df;letter-spacing:0;margin:0}
+.widget-head .widget-title small{color:#ffe0ae}
+.widget .hp-tabs{top:47px;margin:6px 8px}
+.widget .hp-overview{border:none;padding:7px 4px;min-height:90px}
+.widget .hp-overview button{padding:3px 8px}
+.widget-picker{display:none}
+.widget-restore{display:grid;padding:3px}
+.widget-restore button,.widget-picker button{font-size:13px;min-height:42px;padding:0 12px}
+.widget-restore svg,.widget-picker svg{width:17px}
+.widget-restore button:before{content:'+'}
+.agenda-heading{padding:14px 16px;color:#ffdaaa;font-weight:600;font-size:14px}
+.widget .agenda-next{width:100%;padding:10px 14px;min-height:90px;gap:13px;text-align:left;font-weight:450;font-size:13px;justify-content:flex-start;border-radius:0}
+.agenda-next>span:nth-child(2){min-width:0;flex:1}
+.agenda-next strong,.album span{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.agenda-next strong{font-size:16px;margin:3px 0}
+.agenda-next svg{margin-left:auto;flex-shrink:0;width:16px}
+.date-tile{display:grid;justify-items:center;min-width:54px;padding:5px 6px;color:#ffdaaa;font-size:12px;font-weight:600;background:#ffdaaa19;border:1px solid #ffe0b340;border-radius:14px}
+.date-tile b{font:28px Georgia;color:#fffaf2}
+.appointment,.album-controls,.album-add{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.appointment{padding:10px 4px;border-top:1px solid #ffffff24;margin:0 12px;overflow-wrap:anywhere}
+.agenda form,.agenda label{display:grid;gap:8px;min-width:0}
+.agenda form{margin:10px 14px 14px;font-size:14px}
+.agenda input{color:#113536;max-width:100%;width:100%;min-width:0;font-size:16px}
+.agenda form button,.album-add button{background:#ffffff18;border:1px solid #ffffff30}
+.album{padding:7px}
+.album-controls,.album-add{margin:6px;text-align:center}
+.album-controls button:first-child svg{transform:rotate(180deg)}
+.album-add{justify-content:center}
+.album>small,.album [role=alert]{text-align:center;padding-bottom:6px}
+.widget .agenda-later{display:grid;justify-content:start;gap:3px;text-align:left;width:calc(100% - 28px);margin:0 14px;border-top:1px solid #ffffff2b;border-radius:0;padding:10px 0}
+.agenda-later strong{overflow:hidden;text-overflow:ellipsis}
+.album .picture{display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;padding:0;border-radius:16px;background:#071d21}
+
+.album .memory-frame,.memory-frame img{position:absolute;inset:0;width:100%;height:100%}
+.memory-frame{background:#071d21}
+.memory-frame img{object-fit:cover}
+.album .memory-caption{position:absolute;inset:auto 0 0;text-align:left;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;background:linear-gradient(transparent,#061218ad 48%,#061218ee);padding:13px 11px 7px;font-size:13px;line-height:1.16;text-shadow:0 1px 4px #000}
+.album .memory-caption.top{inset:0 0 auto;padding:9px 12px 26px;background:linear-gradient(#061218ed,#061218ac 48%,transparent)}
+.album .memory-caption small{color:#ffefd0;margin-top:2px;font-size:11px}
+.widget:has(.widget-title[aria-expanded=true]) .memory-caption{font-size:clamp(15px,2vw,19px)}
+.album-add,.caption-form{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.caption-form input{width:100%;max-width:none;color:#132d33;font-size:16px}
+.caption-form button:last-child{background:#fff9ed;color:#123735}
+@media(prefers-reduced-motion:no-preference){
+ .memory-frame:last-of-type,.memory-frame:nth-last-child(2){animation:memory-in 1.1s ease both}
+ .memory-caption{animation:memory-in .8s ease both}
+}
+@keyframes memory-in{from{opacity:0}to{opacity:1}}
+
+@media(min-width:1000px) and (min-height:541px){
+ .widget-row{height:158px;align-items:stretch}
+ .widget:not(:has(.widget-title[aria-expanded=true])){border-right:1px solid #ffffff24}
+ .widget:not(:has(.widget-title[aria-expanded=true])):last-child{border:0}
+ .widget.folded{align-self:center}
+ .widget-head .widget-title{font-size:13px}
+ .widget-row:has(.widget-restore) .widget-restore button{padding-inline:6px}
+ .widget .hp-overview{height:110px;padding:12px 4px}
+ .widget .hp-overview strong{font-size:clamp(18px,1.45vw,22px)}
+ .widget .hp-overview button{padding-inline:clamp(5px,1vw,16px)}
+ .widget .agenda-next{min-height:67px;padding:4px 12px;font-size:12px}
+ .agenda-next strong{margin:0;font-size:15px}
+ .date-tile{padding:3px;min-width:48px}
+ .date-tile b{font-size:24px}
+ .widget .agenda-later{display:flex;align-items:center;gap:8px;min-height:42px;padding:0;font-size:13px}
+ .agenda-later small{flex:none}
+ .widget:not(:has(.album-controls)) .picture{aspect-ratio:auto;height:97px;background:none;border-radius:12px}
+ .widget:not(:has(.album-controls)) .memory-frame{width:min(48%,130px);border-radius:12px;overflow:hidden}
+ .widget:not(:has(.album-controls)) .memory-caption{
+   inset:0 0 0 min(48%,130px);background:none;padding:0 9px;display:flex;
+   flex-direction:column;justify-content:center;gap:3px;font-size:13px;line-height:1.25
+ }
+ .widget-restore{align-self:center}
+}
+@media(max-width:999px),(max-height:540px){
+ main:has(.control-bar){--bar-height:106px}
+ .control-bar{max-width:620px;align-items:center}
+ .widget-picker{display:flex;justify-content:space-around;padding:3px}
+ .widget-picker button{flex:1;flex-direction:column;gap:6px;min-height:72px;padding:0 3px;border-radius:17px}
+ .widget-picker [aria-pressed=true]{color:#123735;background:#fff9ed}
+ .widget-picker button[aria-label^="Restore"]:before{content:'+'}
+ .widget-picker button[aria-label^="Restore"] svg{display:none}
+ .widget-restore,.widget:not(.selected){display:none}
+ .widget-row .widget.selected[data-widget]{
+   position:absolute;bottom:calc(100% + 8px);left:0;right:auto;transform:none;
+   width:100%;background:#0c3033fa;border:1px solid #ffffff45;border-radius:20px;
+   max-height:calc(100dvh - var(--bar-height) - var(--bar-bottom) - var(--panel-top) - 12px)
+ }
+ .widget-row .hp-overview button{padding-inline:5px}
+ .widget-row .hp-overview strong{font-size:18px}
+ .widget-row .hp-overview small,.widget-row .hp-overview button>span:last-child{font-size:11px}
+ .display-actions{padding:5px;gap:4px}
+ .control-bar .display-actions button{min-height:45px;padding:0 10px;font-size:13px}
+ .control-bar:has(.widget.selected) ~ .tools{visibility:hidden}
+}
+@media(max-width:540px){
+ .display-actions .full span,.display-actions .switch svg{display:none}
+ .control-bar .display-actions button{font-size:12px;padding:0 8px}
+ .widget-picker button{font-size:12px}
+ .widget-head button{gap:3px;min-width:36px}
+ .widget-head .widget-title small{font-size:11px}
+}

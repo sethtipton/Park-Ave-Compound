@@ -26,7 +26,9 @@ export function feed({url,token,sensors}, publish, Socket=WebSocket) {
       if(state==='unknown'||value==null||value==='') return {label,value:'Unknown'}
       return {label,value:String(value),unit:typeof unit==='string'?unit:''}
     })
-    publish({status,rows})
+    const weather=status==='Live' ? sensors.filter(s=>s.id.startsWith('weather.'))
+      .map(s=>observation(states.get(s.id))).find(Boolean) : undefined
+    publish(weather?{status,rows,weather}:{status,rows})
   }
   function apply(event){
     for(const {id} of sensors){
@@ -77,4 +79,21 @@ export function feed({url,token,sensors}, publish, Socket=WebSocket) {
   if(!url || !token || !sensors.length) send('Not configured')
   else connect()
   return ()=>{stopped=true;clearTimeout(timer);clearInterval(heartbeat);clearTimeout(watchdog);socket?.close()}
+}
+
+const conditions=new Set(('clear-night cloudy fog hail lightning lightning-rainy partlycloudy pouring rainy snowy snowy-rainy sunny windy windy-variant exceptional').split(' '))
+const toMph=new Map([['mph',1],['km/h',1/1.609344],['m/s',2.236936],['kn',1.150779],['knots',1.150779],['ft/s',.681818]])
+const compass='N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ')
+
+// Strict allowlist for the existing weather entity. Keep the source and other attributes private.
+export function observation(current){
+  if(!conditions.has(current?.s))return
+  const {wind_speed,wind_speed_unit,wind_bearing,cloud_coverage}=current.a??{}
+  const result={condition:current.s}
+  const scale=toMph.get(wind_speed_unit)
+  if(scale&&Number.isFinite(wind_speed)&&wind_speed>=0&&wind_speed<1000)result.wind=wind_speed*scale
+  const bearing=typeof wind_bearing==='string'?compass.indexOf(wind_bearing.toUpperCase())*22.5:wind_bearing
+  if(Number.isFinite(bearing)&&bearing>=0&&bearing<=360)result.direction=bearing%360
+  if(Number.isFinite(cloud_coverage)&&cloud_coverage>=0&&cloud_coverage<=100)result.cloud=cloud_coverage
+  return result
 }

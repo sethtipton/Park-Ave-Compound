@@ -1,7 +1,7 @@
 export type Entry = {
   name: string, priority: string, asset?: string, start?: string, end?: string,
-  person?: string, age?: number, colors?: string[], collection?: string,
-  rule?: string, date?: string | null, daysBefore?: number
+  design?: "garden" | "heritage", person?: string, age?: number, colors?: string[], collection?: string,
+  manualOnly?: boolean, rule?: string, date?: string | null, daysBefore?: number
 }
 const day = 86400000
 
@@ -49,7 +49,7 @@ export function resolveScene(mode: string, iso: string, calendar: Entry[]) {
   if (mode === 'Original') return
   if (mode !== 'Automatic') return calendar.find(e => e.asset && e.name === mode)
   for (const priority of ['personal','holiday','season']) {
-    const active = calendar.find(e => e.asset && e.priority === priority && matches(e,iso))
+    const active = calendar.find(e => e.asset && !e.manualOnly && e.priority === priority && matches(e,iso))
     if (active) return active
   }
 }
