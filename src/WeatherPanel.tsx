@@ -42,7 +42,7 @@ export function WeatherPanel({value,live,onChange,hideSetup,holiday}:Props){
         <button aria-label="Close weather" onClick={close}>×</button></header>
       <div className="wx-mode" role="group" aria-label="Weather source">
         {(['Automatic','Manual','Disabled'] as const).map(m=>
-          <button key={m} aria-pressed={m===mode} onClick={()=>onChange({...value,mode:m})}>{m}</button>)}
+          <button key={m} aria-label={m} aria-pressed={m===mode} onClick={()=>onChange({...value,mode:m})}>{m==='Automatic'?'Auto':m==='Disabled'?'Off':m}</button>)}
       </div>
       {mode==='Manual'?<>
         <label className="wx-condition">Condition
@@ -54,9 +54,9 @@ export function WeatherPanel({value,live,onChange,hideSetup,holiday}:Props){
         <div className="wx-grid">{fields.map(slider)}{slider('seconds')}</div>
       </>:<>
         <p role="status">{mode==='Disabled'?'Weather effects are off.':condition?
-          <>Home Assistant · <strong>{condition}</strong><br/>Effects illustrate current conditions.</>:
+          <>Home Assistant · <strong>{condition}</strong></>:
           hideSetup?'Choose Manual to set weather conditions.':'No live weather. Choose Manual to preview conditions.'}</p>
-        {mode==='Automatic'&&slider('seconds')}
+        {mode==='Automatic'&&<details className="wx-speed"><summary>Transition · {value.seconds}s</summary>{slider('seconds')}</details>}
       </>}
     </section>}
   </div>

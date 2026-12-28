@@ -11,6 +11,7 @@ const paths={
   climate:'M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 9v8m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 6h2m-2 4h2',
   water:'M12 2C10 6 5 10 5 14a7 7 0 1 0 14 0C19 10 14 6 12 2ZM9 14q0 3 3 3',
   energy:'M14 2 4 14h7l-1 8 10-13h-7Z',
+  pause:'M8 5v14M16 5v14',
   play:'M6 4 20 12 6 20Z',
   stop:'M5 5H19V19H5Z',
   scene:'M3 4h18v16H3ZM3 16l5-6 5 5 3-3 5 5M16 8h.1',
@@ -64,9 +65,35 @@ export function Fullscreen({label=false}:{label?:boolean}){
   }}><Icon name={full?'shrink':'expand'}/>{label&&<span>{title}</span>}</button>
 }
 
-export type Snapshot={status:string, rows:Reading[], weather?:import('./weather').Observation}
-export function Readings({snapshot,label,explore}:{snapshot:Snapshot,label:string|null,explore:boolean}){
+export type RoomReading={room:string,label:string,unit:string,value:number|null}
+export type ThermostatReading={name:string,available:boolean,unit?:string,mode?:string,action?:string,fan?:string,
+  current_temperature?:number,temperature?:number,target_temp_low?:number,target_temp_high?:number,current_humidity?:number}
+export type Snapshot={mediaOn?:boolean,night?:boolean,thermostats?:ThermostatReading[],rooms?:RoomReading[],hourly?:import('./activityWeather').Hour[],forecastAt?:number,status:string, rows:Reading[], weather?:import('./weather').Observation}
+function ExploreTemperatures({snapshot,label}:{snapshot:Snapshot,label:string}){
+  const rooms=snapshot.rooms?.filter(r=>r.label==='Temperature')??[]
+  const other=snapshot.rows.filter(r=>!rooms.some(t=>t.room===r.label))
+  const format=(n:number|null|undefined,unit='')=>n==null?'—':Number(n.toFixed(1))+unit
+  return <aside className="explore-readings lens" aria-label={label+' Home Assistant readings'}>
+    <span data-live={snapshot.status==='Live'}>{snapshot.status}</span>
+    {snapshot.status==='Live'&&<>
+      <dl>{rooms.map(r=><div key={r.room}><dt>{r.room}</dt><dd>{format(r.value,r.unit)}</dd></div>)}
+        {other.map(r=><div key={r.label}><dt>{r.label.replace(' · forecast','')}</dt><dd>{r.value}{r.unit}</dd></div>)}
+      </dl>
+      {snapshot.thermostats?.map(t=>{
+        const range=[t.target_temp_low,t.target_temp_high].filter(v=>v!=null).join('–')
+        const target=t.temperature!=null?format(t.temperature,t.unit):range&&range+t.unit
+        return <div className="explore-stat" key={t.name}>
+          <Icon name="climate"/><b>{t.name} thermostat</b>
+          {t.available?<><strong>{format(t.current_temperature,t.unit)}</strong>
+          {target&&<em>Set to {target}</em>}<em className="stat-action">{t.action??t.mode}</em></>:'Unavailable'}
+        </div>
+      })}
+    </>}
+  </aside>
+}
+export function Readings({snapshot,label,explore,showRooms=false}:{snapshot:Snapshot,label:string|null,explore:boolean,showRooms?:boolean}){
   if(!label)return explore?<div className="offline">Sensors not connected</div>:null
+  if(showRooms&&explore)return <ExploreTemperatures snapshot={snapshot} label={label}/>
   const live=snapshot.status==='Live'
   const rows=explore?snapshot.rows:snapshot.rows.filter(r=>r.value!=='Unavailable'&&r.value!=='Unknown').slice(0,2)
   return <aside aria-label={label+' Home Assistant readings'}>

@@ -1,0 +1,74 @@
+.glass-root{--paper:#fcfcf7;--aqua:#a8e7de;--amber:#ffdfab;color:var(--paper)}
+.glass-root :is(.lens,.park-bar,.dock,.full,.switch,.wx-toggle){position:relative;isolation:isolate}
+.glass-root [data-optic]{--lg-light:24% 0%;--glass-density:var(--lg-alpha);--optics:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  color:var(--paper);border-radius:var(--lg-rad);border:var(--lg-rim) solid rgb(255 255 255 / var(--lg-edge));
+  background:linear-gradient(var(--lg-angle),#ffffff12,transparent 53%,#0619291a),var(--lg-tint);
+  background:radial-gradient(ellipse 78% 110% at var(--lg-light),rgb(255 255 255 / calc(var(--lg-shine) * .26)),transparent 74%),
+    linear-gradient(var(--lg-angle),#ffffff0c,transparent 50%,#0619291a),color-mix(in srgb,var(--park-glass,var(--lg-tint)) var(--glass-density),transparent);
+  box-shadow:0 9px var(--lg-soft) rgb(1 12 24 / var(--lg-shade)),inset 0 1px 1px rgb(255 255 255 / var(--lg-shine)),inset 1px -2px 3px #ffffff20;
+  -webkit-backdrop-filter:var(--optics);backdrop-filter:var(--optics)}
+.glass-root [data-optic=SVG]{--optics:var(--lg-map) blur(calc(var(--lg-blur) * .32)) saturate(var(--lg-sat))}
+.glass-root [data-optic=WebGL]{--optics:none}
+.lens-pixels{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1;pointer-events:none;opacity:calc(100% - var(--glass-density))}
+.glass-root :is(.park-sheet,#weather-panel,dialog)[data-optic]{--glass-density:max(85%,var(--lg-alpha));isolation:isolate}
+.glass-root .park-sheet header,.glass-root #weather-panel header{background:transparent;color:var(--paper)}
+.glass-root .park-sheet small{font:inherit;font-size:.85em;letter-spacing:0;margin:0}
+.glass-root .park-bar button[aria-expanded=true],.glass-root .park-bar button:hover{background:#ecffff20}
+.glass-root .park-bar button,.glass-root .dock button{transition:background var(--lg-ms)}
+.glass-root .park-bar{--gold:var(--amber)}
+.glass-root input{accent-color:var(--amber)}
+.glass-root nav button[data-optic]{border-radius:80px}
+.glass-root .switch[data-optic]{background:#ffefd2ed;color:#1e3836}
+.glass-root .switch .lens-pixels{opacity:.07}
+.glass-root .park-sheet .glass-link{color:var(--amber);display:inline-flex;align-items:center;min-height:48px}
+.glass-root[data-material=Off] :is(.lens,.park-sheet,.park-bar,.weather section,.dock,.wx-toggle,.full){background:#102e35;color:white;backdrop-filter:none;border:1px solid #7e989d;border-radius:16px}
+.glass-root[data-motion=false] :is(.lens,.park-bar,.dock) *{transition:none!important;animation:none!important}
+.glass-root .day-weather{width:clamp(276px,23vw,394px);font:500 clamp(14px,1.07vw,19px)/1.35 'Avenir Next',sans-serif;padding:.85em 1.15em;margin-top:1.15em;letter-spacing:0;text-shadow:0 1px 5px #09222e66}
+.day-weather>div{display:flex;gap:1em;align-items:center;text-transform:capitalize}
+.day-weather strong{font:2.4em/1 Georgia,serif;letter-spacing:-.04em}
+.day-weather span{color:#cdf1ee;letter-spacing:.015em}
+.day-weather svg{display:block;width:100%;margin:.55em auto .75em;overflow:visible}
+.day-weather p{padding-top:.65em;margin:0;border-top:1px solid #ffffff38;text-wrap:pretty}
+.glass-root .park-family>div{min-width:0}
+.glass-root .park-tip{background:#dfffff0d}
+
+@media(orientation:portrait) and (min-width:720px){
+ .glass-root .day-weather{width:min(48vw,640px);font-size:clamp(18px,2.15vw,32px)}
+}
+@media(max-width:670px){
+ .glass-root .day-weather{margin-top:9px;font-size:13px;padding:10px 13px;width:min(285px,100vw - 28px)}
+ .day-weather strong{font-size:2em}
+ .day-weather svg{margin:4px auto 8px}
+ .glass-root .ambient:has(.park-sheet) .day-weather{visibility:hidden}
+}
+@media(max-height:740px){
+ .glass-root .day-weather{display:grid;grid-template-columns:1fr 2.3fr;align-items:center;gap:6px 10px;width:min(318px,100vw - 28px);margin-top:7px;padding:9px 13px;font-size:13px}
+ .day-weather>div{display:grid;gap:4px}
+ .day-weather svg{margin:0}
+ .day-weather p{grid-column:1/-1;padding-top:5px}
+ .day-weather strong{font-size:1.95em}
+ .glass-root .park-bar button span span{display:none}
+}
+@media(max-height:540px) and (min-width:540px){
+ .glass-root .clock time{font-size:38px}
+ .glass-root .clock{font-size:13px}
+ .glass-root .ambient:has(.park-sheet) .identity{visibility:hidden}
+}
+.g-button,.g-panel,.g-dock{font:inherit;color:inherit}
+.g-panel{padding:22px}
+.g-dock{display:flex;padding:4px}
+.g-dock button{flex:1;padding:0 7px;z-index:1;font-size:14px}
+.g-dock i{position:absolute;top:4px;bottom:4px;left:0;background:#f1ffff28;border:1px solid #ffffff60;clip-path:inset(0 4px round 40px);transition:transform var(--lg-ms)}
+.g-controls label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.g-controls input[role=switch]{appearance:none;width:48px;height:28px;min-height:0;border-radius:24px;background:#74838a;padding:3px}
+.g-controls input[role=switch]:before{content:'';display:block;width:22px;height:22px;border-radius:50%;background:white;transition:transform var(--lg-ms)}
+.g-controls input:checked{background:#298474}
+.g-controls input:checked:before{transform:translateX(20px)}
+.glass-root dialog{width:min(340px,94vw);color:white}
+.glass-root dialog::backdrop{background:#061b2855}
+.glass-root .park-sheet p{padding-top:0;text-align:left}.glass-root .park-sheet .park-quote{text-align:center}
+.day-weather em{margin-left:auto;color:#d0e5e8;font-size:.82em;font-style:normal}
+@media(max-height:740px){.day-weather em{display:none}}
+.glass-root[data-material=Off] :is(.lens,.park-bar,.park-sheet){box-shadow:none}
+.glass-root :is(.park-sheet,#weather-panel)>.lens-pixels{opacity:.06}
+@supports not (backdrop-filter:blur(2px)){.glass-root [data-optic=CSS]{background:#132f39}}

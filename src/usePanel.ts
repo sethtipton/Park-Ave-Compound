@@ -9,8 +9,10 @@ export function usePanel<T extends HTMLElement>(){
     function outside(event:PointerEvent){
       if(!root.current?.contains(event.target as Node))setOpen(false)
     }
+    const idle=()=>setOpen(false)
+    window.addEventListener('park-idle',idle)
     document.addEventListener('pointerdown',outside)
-    return ()=>document.removeEventListener('pointerdown',outside)
+    return ()=>{window.removeEventListener('park-idle',idle);document.removeEventListener('pointerdown',outside)}
   },[open])
   return {root,open,setOpen}
 }

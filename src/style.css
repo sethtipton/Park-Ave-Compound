@@ -154,3 +154,6 @@ main output.house-loading:not(:empty){inset:45% auto auto 50%;transform:translat
  .dock label{min-height:48px;padding-block:3px}
  .clock time{font-size:38px}
 }
+
+.phone-house{position:absolute;inset:0;background:var(--house-day) center 60% / cover no-repeat}
+:root[data-park-scheme=dark] .phone-house{background-image:var(--house-night)}

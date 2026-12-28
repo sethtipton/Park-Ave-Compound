@@ -7,3 +7,14 @@ public/
 *.blend*
 *.log
 .DS_Store
+
+# Locally rendered tour previews and private service data
+/tools/gallery/*.jpg
+*.pem
+*.key
+*.p12
+*.sqlite*
+google-client.json
+google-token.json
+calendar-selection.json
+shared-calendars.json

@@ -5,7 +5,7 @@
   "port": 4478,
   "timeZone": "America/New_York",
   "model": "compound.glb",
-  "source": "../../Blender/Working/ParkAveCompound_v1.33_447_Birthday.blend",
+  "source": "../../Blender/Working/ParkAveCompound_v1.40_441_Sliders.blend",
   "variantPrefix": "447 | ",
   "readings": {"label":"447 Park Ave","sensors":"sensors.json","example":"sensors.example.json"},
   "views": {

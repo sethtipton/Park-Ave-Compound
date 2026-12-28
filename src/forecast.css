@@ -1,0 +1,100 @@
+.glass-root .day-weather{pointer-events:auto}
+.day-weather .forecast-open{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;border-radius:inherit;padding:0;z-index:2}
+.forecast-open:focus-visible{outline:2px solid var(--park-teal)}
+.forecast-detail{
+ --pad:clamp(15px,3vw,40px);--muted:var(--park-muted);--line:1px solid var(--park-line);
+ position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,41em);max-width:none;max-height:none;
+ color:var(--park-ink);font:500 clamp(15px,1.65vmin,27px)/1.35 "Avenir Next",sans-serif;
+ letter-spacing:normal;text-align:left;font-variant-numeric:tabular-nums;
+ background:radial-gradient(ellipse at 4% -20%,var(--park-sky-wash),transparent 65%),linear-gradient(150deg,var(--park-raised),var(--park-sheet));
+ border:1px solid var(--park-edge);border-radius:1.65em;box-shadow:0 28px 100px var(--park-scrim);overflow:hidden
+}
+.forecast-detail::backdrop{background:var(--park-scrim);backdrop-filter:blur(7px)}
+.forecast-body{display:flex;flex-direction:column;max-height:92dvh;padding:0 var(--pad)}
+.forecast-detail header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:1.35em 0 1em}
+.forecast-detail header b{display:block;font:1.88em/1.12 Georgia,serif;letter-spacing:-.035em}
+.forecast-detail small,.forecast-detail time{display:block;letter-spacing:normal;margin:0;font:inherit}
+.forecast-detail small{font-size:.9em;color:var(--muted);margin-top:.3em}
+.forecast-detail button{font:inherit;min-height:44px;color:inherit}
+.forecast-detail header button{flex:none;font-size:1.6em;width:1.9em;height:1.9em;min-width:44px;background:var(--park-hover);border:var(--line);padding:0 0 .1em}
+.forecast-days{display:flex;gap:.3em;border-bottom:var(--line)}
+.forecast-days button{flex:1;gap:.35em;padding:.7em .1em;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);font-weight:600}
+.forecast-days button span{font-size:.86em;font-weight:500}
+.forecast-days button[aria-pressed=true]{color:var(--park-accent);border-color:currentColor}
+.forecast-detail button:hover{background:var(--park-hover)}
+.forecast-content{display:flex;flex-direction:column;min-height:0;padding-bottom:1em}
+.forecast-plot{flex:none}
+.forecast-trend{display:block;width:100%;height:min(20dvh,13.5em);margin:1.3em auto}
+.forecast-list{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--park-edge) transparent;max-height:42dvh;min-height:0}
+.forecast-row{display:grid;grid-template-columns:4.25em minmax(0,1fr) 3.2em 5em;align-items:center;gap:.45em;min-height:3.55em;border-bottom:var(--line);padding:.45em .2em}
+.with-rain .forecast-row{grid-template-columns:4.25em minmax(0,1fr) 3em 4em 4.8em}
+.forecast-row>:nth-child(n+3){text-align:right}
+.forecast-condition{display:flex;align-items:center;gap:.7em;line-height:1.2;overflow-wrap:anywhere}
+.sky-mark{width:1.85em;height:1.85em;flex:none;color:var(--park-muted)}
+.forecast-row b{font-size:1.15em;color:var(--park-accent)}
+.forecast-chance{color:var(--park-humidity)}
+.forecast-key{position:sticky;top:0;z-index:1;background:var(--park-surface);min-height:2.3em;color:var(--muted)}
+.forecast-key span{font-size:.83em;letter-spacing:.025em}
+@media(min-width:960px) and (min-aspect-ratio:6/5),(min-width:680px) and (max-height:540px){
+ .forecast-detail{width:min(93vw,68em)}
+ .forecast-content{display:grid;grid-template-columns:.94fr 1.06fr;gap:var(--pad);padding:1em 0 1.4em}
+ .forecast-plot{align-self:center}
+ .forecast-trend{height:auto;max-height:35dvh;margin:0}
+ .forecast-list{max-height:50dvh}
+}
+@media(max-width:540px),(max-width:900px) and (max-height:540px){
+ .forecast-detail{font-size:14px;--pad:14px}
+ .forecast-detail header b{font-size:1.65em}
+ .forecast-days button{flex-direction:column;line-height:1.1;gap:.23em;padding:.55em .1em}
+ .forecast-row{grid-template-columns:3.65em minmax(0,1fr) 2.55em 4.2em;gap:.25em;padding-inline:0}
+ .with-rain .forecast-row{grid-template-columns:3.55em minmax(0,1fr) 2.4em 3.2em 4.2em}
+ .forecast-condition{gap:.4em}
+ .forecast-trend{height:auto;max-height:17dvh;margin:1em 0}
+}
+@media(max-width:420px),(max-width:800px) and (max-height:540px){
+ .with-rain .sky-mark{display:none}
+ .forecast-row{font-size:13px}
+}
+@media(max-width:355px){
+ .forecast-detail{--pad:10px;font-size:13px}
+ .forecast-row{font-size:12px}
+ .forecast-condition{gap:.15em}
+ .forecast-detail small{font-size:.87em}
+}
+@media(max-height:600px){
+ .forecast-detail header{padding:.55em 0 .35em}
+ .forecast-content{padding-block:.35em .55em}
+ .forecast-list{max-height:48dvh}
+ .forecast-days button{flex-direction:row;padding:.25em 0}
+ .forecast-trend{margin:.35em auto}
+}
+@media(max-height:540px) and (max-width:679px){
+ .forecast-content{overflow:auto;display:block}
+ .forecast-list{overflow:visible;max-height:none}
+ .forecast-trend{height:100px;max-height:none}
+}
+@media(max-width:480px) and (max-height:600px){.forecast-days button{flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){
+ .forecast-content{animation:forecast-in .22s ease-out}
+ @keyframes forecast-in{from{opacity:.3;transform:translateY(4px)}}
+}
+.forecast-range{display:none}
+.forecast-content.brief-forecast{display:block;overflow:auto}
+.brief-forecast .forecast-plot{display:none}
+@media(min-width:960px) and (min-aspect-ratio:6/5) and (min-height:600px){
+ .forecast-range{display:grid;justify-items:center;gap:.3em;color:var(--muted);margin-bottom:1.8em}
+ .forecast-range strong{font:2.3em/1.18 Georgia,serif;color:var(--park-accent);letter-spacing:-.04em}
+}
+@media(min-width:680px) and (max-height:540px){
+ .forecast-plot .forecast-trend{max-height:37dvh}
+ .forecast-content{grid-template-rows:minmax(0,1fr)}
+}
+@media(min-width:541px) and (max-width:679px) and (max-height:540px){
+ .forecast-trend{height:125px}
+}
+@media(max-height:320px){
+ .forecast-body{max-height:96dvh;overflow:auto;display:block}
+ .forecast-content{display:block;overflow:visible}
+ .forecast-list{overflow:visible;max-height:none}
+ .forecast-detail header{position:sticky;top:0;z-index:2;background:var(--park-surface)}
+}

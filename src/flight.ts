@@ -40,6 +40,63 @@ export function planFlight(position:Vector3,focus:Vector3,end:Vector3,aim:Vector
   }}
 }
 
+type ParkView={x:number,z:number,y?:number,grade?:number,aimX:number,aimY:number,aimZ:number}
+const stops=[
+  {name:'Front yard',direction:1,travel:10,via:[
+    [-24,10,4.8],[-17,19,5.8],[-6,22,13],[6,20,7],[13,11,5]
+  ]},
+  {name:'Back yard',direction:-1,travel:10,via:[
+    [14,13,5.7],[10,23,10],[-2,30,22],[-19,33,26],[-32,32,24]
+  ]},
+  {name:'Overview',direction:-1,travel:6,via:[[-38,20,13],[-35,10,7]]},
+]
+export const defaultTiming=stops.map(s=>({name:s.name,dwell:60,travel:s.travel}))
+export type Timing=typeof defaultTiming
+export const parkTourSeconds=defaultTiming.reduce((sum,s)=>sum+s.dwell+s.travel,0)
+
+// One half-cycle of the original slow pan at each preset. Retrace the
+// near side on the way back to Overview, keeping the house in view.
+export function planParkTour(views:Record<string,ParkView>,timing=defaultTiming){
+  const duration=timing.reduce((sum,s)=>sum+s.dwell+s.travel,0)
+  const position=new Vector3(),focus=new Vector3()
+  const pans=stops.map(({name,direction})=>{
+    const v=views[name],y=v.y??(v.grade??0)+6*.3048
+    const dx=v.x-v.aimX,dz=v.z-v.aimZ
+    const radius=Math.hypot(dx,dz),heading=Math.atan2(dx,dz)
+    return (t:number)=>{
+      const a=heading-direction*Math.cos(Math.PI*t)*Math.PI/72
+      position.set(v.aimX+radius*Math.sin(a),y,v.aimZ+radius*Math.cos(a))
+      focus.set(v.aimX,v.aimY,v.aimZ)
+    }
+  })
+  const flights=pans.map((pan,i)=>{
+    pans[(i+1)%pans.length](0)
+    const end=position.clone(),aim=focus.clone()
+    pan(1)
+    const start=focus.clone()
+    const waypoints=stops[i].via.map(p=>new Vector3().fromArray(p))
+    const curve=new CatmullRomCurve3([position.clone(),...waypoints,end])
+    return (progress:number)=>{
+      const t=MathUtils.smoothstep(progress,0,1)
+      curve.getPointAt(t,position)
+      focus.lerpVectors(start,aim,t)
+    }
+  })
+  return function sample(seconds:number){
+    // Give the first front pan its full configured time as well.
+    let t=seconds%duration
+    let moving=false
+    for(const [i,stop] of timing.entries()){
+      const dwell=stop.dwell
+      if(t<dwell){pans[i](t/dwell);break}
+      t-=dwell
+      if(t<stop.travel){moving=true;flights[i](t/stop.travel);break}
+      t-=stop.travel
+    }
+    return {position,focus,moving}
+  }
+}
+
 // Ferguson in GLB metres. Each beat pairs a camera position with a look-at
 // point. Lift over the trees on both sides and keep the deck approach in the clearing.
 const beats=[

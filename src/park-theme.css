@@ -1,0 +1,103 @@
+/* The forecast dialog is portaled to body, so the scheme belongs on the document. */
+:root[data-park-scheme=light]{color-scheme:light}
+:root[data-park-scheme=dark]{color-scheme:dark}
+:root[data-park-scheme]{
+  --park-ink:light-dark(#142c34,#fffaf0);
+  --park-muted:light-dark(#425461,#c1d7d8);
+  --park-surface:light-dark(#f6f9f8,#172c3d);
+  --park-sheet:light-dark(#fffaf1ed,#102534ed);
+  --park-raised:light-dark(#eff6f5fa,#183b43fa);
+  --park-wash:light-dark(#193c460b,#ffffff0e);
+  --park-inset:light-dark(#254c5812,#06191d52);
+  --park-hover:light-dark(#123f481a,#ffffff1c);
+  --park-line:light-dark(#16394432,#ffffff30);
+  --park-grid:light-dark(#16394421,#ffffff20);
+  --park-edge:light-dark(#28454b50,#ffffff45);
+  --park-rim:light-dark(#ffffffb0,#ffffff88);
+  --park-shadow:light-dark(#06191d21,#06191d38);
+  --park-scrim:light-dark(#0b23394d,#00131c88);
+  --park-sky-wash:light-dark(#99d2db66,#43778288);
+  --park-accent:light-dark(#834412,#ffda99);
+  --park-accent-wash:light-dark(#8d421018,#ffda9917);
+  --park-on-accent:light-dark(#ffffff,#102732);
+  --park-teal:light-dark(#10675f,#a0e6db);
+  --park-positive:light-dark(#295e32,#a9dfaf);
+  --park-urgent:light-dark(#a32635,#ff9386);
+  --park-notice:light-dark(#ffe5c5,#78451659);
+  --park-notice-ink:light-dark(#703113,#fff5e4);
+  --park-today:light-dark(#255969,#9cdef3);
+  --park-on-today:light-dark(#ffffff,#102a38);
+  --park-now:light-dark(#c22436,#ff897e);
+  --park-event-edge:light-dark(#f7faf9,#123336);
+  --park-mint:light-dark(#12633d,#8fe3ae);
+  --park-iris:light-dark(#643899,#cbb2ff);
+  --park-rose:light-dark(#a31559,#ffadd1);
+  --park-honey:light-dark(#87500b,#ffca76);
+  --park-shared:light-dark(#275d95,#acd5ff);
+  --park-temperature:light-dark(#a64a0a,#ffcd82);
+  --park-humidity:light-dark(#006888,#85e1e6);
+  --park-coral:light-dark(#a22d33,#ff9079);
+  --park-green:light-dark(#067045,#80f3bd);
+  --park-pink:light-dark(#a12779,#f2a5e4);
+  --park-violet:light-dark(#6942b4,#b6a3ff);
+  --park-lime:light-dark(#516800,#e6f685);
+  --park-cyan:light-dark(#00716e,#69edea);
+  --park-blue:light-dark(#135ca3,#6dd6ff);
+  --park-thermostat:light-dark(#466104,#e4ff7d);
+  --park-idle:light-dark(#678689,#759397);
+  --park-heat:light-dark(#b53a05,#ff964a);
+  --park-sun:light-dark(#995000,#ffda91);
+  --park-sun-glow:light-dark(#e18d2636,#ffda9140);
+  --park-moon:light-dark(#675223,#f5e8bb);
+  --park-cloud:light-dark(#b3ced7,#41616d);
+  --park-cloud-fill:light-dark(#7793a1,#bfdce5);
+  --park-cloud-edge:light-dark(#446775,#dbeff3);
+  --park-rain:light-dark(#006598,#89def4);
+}
+
+/* Keep the glass editor's tint and opacity as the base for both palettes. */
+:root[data-park-scheme] .glass-root{
+  --paper:var(--park-ink);
+  --amber:var(--park-accent);
+  --aqua:var(--park-teal);
+  --park-glass:light-dark(color-mix(in srgb,var(--lg-tint) 3%,#fff9ee),color-mix(in srgb,var(--lg-tint) 62%,#162342));
+  --park-overlay:#fffdf6;
+  --park-icon:#ffda99;
+  --park-control:light-dark(#154f54,#ffe5bc);
+  --park-control-ink:light-dark(#fffefa,#142c34);
+}
+/* The sky behind these labels can be bright or dark in either scheme. */
+:root[data-park-scheme] :is(.identity,.guidance){color:var(--park-overlay)}
+:root[data-park-scheme] h1 svg{color:var(--park-icon)}
+:root[data-park-scheme] .glass-root .day-weather{color:var(--park-ink);text-shadow:none}
+:root[data-park-scheme] .day-weather :is(span,em){color:var(--park-muted)}
+:root[data-park-scheme] .day-weather p{border-color:var(--park-line)}
+:root[data-park-scheme] .glass-root .park-bar button:is(:hover,[aria-expanded=true]){background:var(--park-hover)}
+:root[data-park-scheme] .glass-root .park-tip{background:var(--park-wash)}
+:root[data-park-scheme] .glass-root[data-material=Off] :is(.lens,.park-bar,.park-sheet,.weather section,.dock,.wx-toggle,.full){
+  background:var(--park-surface);color:var(--park-ink);border-color:var(--park-edge)
+}
+:root[data-park-scheme] .glass-root nav .switch{background:var(--park-control);color:var(--park-control-ink)}
+:root[data-park-scheme] .glass-root .dock :is(.scene,.lighting){border-color:var(--park-line)}
+:root[data-park-scheme] .glass-root .dock :is(label>span,.tour){color:var(--park-accent)}
+:root[data-park-scheme] .glass-root .dock button:hover{background:var(--park-hover)}
+:root[data-park-scheme] .glass-root .dock button[aria-pressed=true]{color:var(--park-on-accent);background:var(--park-accent)}
+:root[data-park-scheme] .glass-root :is(.dock,.weather) select{
+  color-scheme:inherit;color:var(--park-ink);background:var(--park-wash);border-color:var(--park-line)
+}
+:root[data-park-scheme] .glass-root :is(.dock,.weather) option{background:var(--park-surface)}
+:root[data-park-scheme] .glass-root .tools details[open]{background:var(--park-sheet);color:var(--park-ink)}
+:root[data-park-scheme] .glass-root .tools details[open] summary{text-shadow:none}
+:root[data-park-scheme] .glass-root .tools details[open] input{color:var(--park-ink);background:var(--park-inset)}
+:root[data-park-scheme] .pan-control svg{stroke-width:2.7}
+@media(max-width:420px){
+  :root[data-park-scheme] .ambient:has(.park) .switch svg{display:none}
+  :root[data-park-scheme] .ambient:has(.park) h1{letter-spacing:0;font-size:11px;gap:4px}
+  :root[data-park-scheme] .ambient:has(.park) nav{gap:4px}
+}
+@media(max-width:355px){
+  :root[data-park-scheme] .ambient:has(.park) h1 svg{display:none}
+}
+:root[data-park-scheme=light] .glass-root [data-optic]:not(.park-sheet,#weather-panel){
+  --glass-density:max(79%,var(--lg-alpha));border-color:var(--park-edge)
+}

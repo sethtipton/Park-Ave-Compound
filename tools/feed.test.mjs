@@ -75,3 +75,70 @@ test('only confirmed live on states light the diffuser',()=>{
   assert.equal(fixtureRow(mapping,current,'Disconnected').level,0)
   for(const s of ['off','unknown','unavailable'])assert.equal(fixtureRow(mapping,{...current,s},'Live').level,0)
 })
+
+import {thermostatReading} from './thermostats.mjs'
+test('thermostat hides restored values and reports actual activity separately from mode',()=>{
+  const mapping={name:'Upstairs',unit:'°F',id:'climate.example'}
+  const a={current_temperature:70,temperature:71,hvac_action:'idle',fan_mode:'auto',friendly_name:'private',current_humidity:null}
+  const absent={name:'Upstairs',available:false}
+  for(const state of [undefined,{s:'unavailable',a},{s:'unknown',a},{s:'heat',a:{...a,restored:true}}])
+    assert.deepEqual(thermostatReading(mapping,state),absent)
+  assert.deepEqual(thermostatReading(mapping,{s:'heat',a}),{
+    name:'Upstairs',available:true,unit:'°F',mode:'heat',action:'idle',fan:'auto',current_temperature:70,temperature:71})
+  assert.equal(thermostatReading(mapping,{s:'off',a:{}}).available,true)
+})
+
+test('opt-in sun state publishes only the night flag, with no stale value',()=>{
+  let socket,state
+  class Socket {
+    constructor(){socket=this}
+    send(){}
+    close(){}
+  }
+  const stop=feed({url:'ws://localhost',token:'test',includeSun:true,sensors},s=>state=s,Socket)
+  const update=s=>socket.onmessage({data:JSON.stringify({type:'event',id:1,event:{a:{'sun.sun':{s,a:{private:'hidden'}}}}})})
+  try{
+    update('below_horizon')
+    assert.equal(state.night,true)
+    assert.doesNotMatch(JSON.stringify(state),/hidden|sun\.sun/)
+    update('above_horizon')
+    assert.equal(state.night,false)
+    update('unavailable')
+    assert.equal(state.night,undefined)
+  }finally{stop()}
+})
+
+test('private media subscription emits only presence and follows changes, removals and disconnects',async t=>{
+ let ws
+ const sent=[],messages=[]
+ class Socket{
+   readyState=1
+   constructor(){ws=this}
+   send(s){sent.push(JSON.parse(s))}
+   close(){this.readyState=3;this.onclose()}
+   receive(m){this.onmessage({data:JSON.stringify(m)})}
+ }
+ const ids=['media_player.tv','media_player.mac']
+ const stop=feed({url:'ws://example.invalid',token:'test',sensors,discoverMedia:async()=>ids},s=>messages.push(s),Socket)
+ t.after(stop)
+ ws.receive({type:'auth_ok'})
+ await Promise.resolve()
+ assert.deepEqual(sent.at(-1),{id:3,type:'subscribe_entities',entity_ids:ids})
+ ws.receive({type:'event',id:1,event:{a:{'sensor.room':{s:'68'}}}})
+ const media=event=>ws.receive({type:'event',id:3,event})
+ media({a:{[ids[0]]:{s:'idle'},[ids[1]]:{s:'unknown'}}})
+ assert.equal(messages.at(-1).mediaOn,false)
+ for(const state of ['on','buffering','playing','paused']){
+   media({c:{[ids[0]]:{'+':{s:state,a:{media_title:'private title'}}}}})
+   assert.equal(messages.at(-1).mediaOn,true)
+ }
+ media({c:{[ids[1]]:{'+':{s:'playing'}}}})
+ media({r:[ids[0]]})
+ assert.equal(messages.at(-1).mediaOn,true)
+ media({c:{[ids[1]]:{'+':{s:'off'}}}})
+ assert.equal(messages.at(-1).mediaOn,false)
+ media({a:{[ids[0]]:{s:'playing'}}})
+ ws.close()
+ assert.equal(messages.at(-1).mediaOn,false)
+ assert.doesNotMatch(JSON.stringify(messages),/private title|media_player/)
+})

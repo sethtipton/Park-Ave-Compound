@@ -27,6 +27,15 @@ export function siteClock(timeZone: string) {
 export function matches(entry: Entry, iso: string) {
   const year = Number(iso.slice(0,4))
   const date = Date.parse(iso)
+  if(entry.rule==='memorialDay')return iso.slice(5,7)==='05'&&Number(iso.slice(8))>=25&&new Date(date).getUTCDay()===1
+  if(entry.rule==='easter'){
+    // Gregorian Easter (Meeus/Jones/Butcher)
+    const a=year%19,b=Math.floor(year/100),c=year%100,f=Math.floor((b+8)/25)
+    const h=(19*a+b-Math.floor(b/4)-Math.floor((b-f+1)/3)+15)%30
+    const l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7
+    const n=h+l-7*Math.floor((a+11*h+22*l)/451)+114
+    return date===Date.UTC(year,Math.floor(n/31)-1,n%31+1)
+  }
   if (entry.rule === 'thanksgivingWeek') {
     const nov22 = new Date(Date.UTC(year,10,22))
     const thursday = nov22.getTime() + (4 - nov22.getUTCDay() + 7) % 7 * day

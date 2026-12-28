@@ -5,6 +5,9 @@
   {"name":"Ellis's birthday", "asset":"birthday.glb", "collection":"Birthday", "person":"Ellis", "colors":["#8357af", "#10afa1", "#f4a853"], "priority":"personal", "date":null, "daysBefore":0},
 
   {"name":"Valentine's Day",  "priority":"holiday", "start":"02-07", "end":"02-14"},
+  {"name":"Easter", "priority":"holiday", "rule":"easter"},
+  {"name":"Memorial Day", "priority":"holiday", "rule":"memorialDay"},
+  {"name":"Juneteenth", "priority":"holiday", "date":"06-19"},
   {"name":"Independence Day", "priority":"holiday", "start":"07-01", "end":"07-05"},
   {"name":"Halloween",        "priority":"holiday", "start":"10-15", "end":"10-31", "asset":"halloween.glb"},
   {"name":"Thanksgiving",     "priority":"holiday", "rule":"thanksgivingWeek"},

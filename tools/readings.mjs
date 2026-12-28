@@ -38,8 +38,9 @@ export function localConfig(display,readings){
 
 export function connect(config){
   const clients=new Set()
-  let latest
+  let latest,current
   const stop=feed(config,snapshot=>{
+    current=snapshot
     latest='data: '+JSON.stringify(snapshot)+'\n\n'
     for(const client of clients)client.write(latest)
   })
@@ -52,7 +53,7 @@ export function connect(config){
     clients.add(res);res.write(latest)
     res.on('close',()=>clients.delete(res))
   }
-  return {handle,stop}
+  return {handle,stop,read:()=>current}
 }
 
 export function enableReadings(html){

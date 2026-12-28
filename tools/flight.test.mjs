@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Vector3} from 'three'
-import {planFlight,planTour,tourSeconds} from '../src/flight.ts'
+import {planFlight,planTour,tourSeconds,planParkTour,parkTourSeconds} from '../src/flight.ts'
 
 const eye=v=>new Vector3(v.x,v.y??v.grade+6*.3048,v.z)
 const focus=v=>new Vector3(v.aimX,v.aimY,v.aimZ)
@@ -58,5 +58,28 @@ test('Ferguson tour follows a continuous loop at a gentle angular speed',()=>{
     const start=eye(point),target=focus(point)
     planTour(start,target).sample(0)
     assert.ok(start.distanceTo(eye(point))<1e-6 && target.distanceTo(focus(point))<1e-6)
+  }
+})
+
+test('447 Ambient pans through the three presets at the original speed and loops smoothly',()=>{
+  const {views}=JSON.parse(readFileSync('profiles/park-ave/site.json','utf8'))
+  const sample=planParkTour(views)
+  for(const [name,t] of [['Front yard',30],['Back yard',100],['Overview',170],['Front yard',parkTourSeconds+30]]){
+    const preset=views[name]
+    const {position,focus:aim}=sample(t)
+    assert.ok(position.distanceTo(eye(preset))<1e-8)
+    assert.ok(aim.distanceTo(focus(preset))<1e-8)
+    const before=sample(t+parkTourSeconds-30).position.clone().sub(aim)
+    const after=sample(t+30).position.clone().sub(aim)
+    before.y=after.y=0
+    assert.ok(Math.abs(before.angleTo(after)*180/Math.PI-5)<1e-8)
+  }
+  const last=sample(0).position.clone()
+  for(let frame=1;frame<=parkTourSeconds*20;frame++){
+    const {position,focus}=sample(frame/20)
+    assert.ok(position.distanceTo(last)<.85)
+    assert.ok(position.distanceTo(focus)>10)
+    assert.ok(position.y>1.9)
+    last.copy(position)
   }
 })

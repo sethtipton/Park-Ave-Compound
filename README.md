@@ -1,26 +1,69 @@
-# Digital Twin
+# Park Avenue Digital Twin
 
-One local viewer with independent home profiles. Only 447 at Park Avenue has readings. Blender owns the geometry. A Vite server plugin subscribes to Home Assistant and sends a small display snapshot to React over server-sent events. The WebGL canvas renders on demand, independently of that stream.
+A React and Three.js viewer for two Blender properties. Park Avenue pairs a moving view of the house with a family calendar, weather and Home Assistant readings. Ferguson uses the same viewer with its own cameras, lighting and seasonal scenes.
+
+## Start from a fresh checkout
+
+Use Node.js 22.13 or later. Node 24 is recommended. From the repository root, install dependencies, run the tests and build the default viewer.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+**The repository contains the viewer and export tools.** Rendering a home requires its private 3D files. The tests and frontend builds can run without a Blender master, a Google account or a Home Assistant connection.
+
+| Goal | Command | Local files |
+| --- | --- | --- |
+| Open [Park Avenue](http://127.0.0.1:4478/) | `npm run dev` | `public/park-ave/compound.glb` |
+| Open [Ferguson](http://127.0.0.1:8113/) | `npm run ferguson` | `public/ferguson/ferguson.glb` |
+| Export the saved Park model | `npm run model` | Blender 4.5 and the source set by `BLENDER_SOURCE` or the site profile |
+| Build the Ferguson viewer | `TWIN_SITE=ferguson npm run build` | Add the model before packaging an offline display |
+| Check the wall and phone layouts | `npm run check:wall` | Chrome and the Park development server on port 4478 |
+
+Keep models, renders, personal schedules, device mappings, credentials and generated builds private. Store local overrides in `.local/` and service credentials in the appropriate directory under `~/.config/`. Review any build before sharing it. Vite can include local scene overrides and assets in the output.
+
+## Dashboard guide
+
+- **Ambient** keeps Upcoming on the left and Weather on the right, with the house visible between the cards and the bottom controls. Tap either heading to fold it. Compact windows scroll inside the cards.
+- **[Family planning](#family-planning)** combines a 24-hour briefing, personal agendas and Today, Tomorrow and 7 days views. Select an appointment to open its details.
+- **Explore** controls the camera, weather and [seasonal scenes](#curated-scenes). The holiday icon opens a read-aloud story. Use the gear to set camera timing and event layout.
+- **Home** shows room history, thermostat readings and [Nexus health](tools/nexus/README.md). [Glass Lab](GLASS.md) previews the interface materials.
+- **[Private Wi-Fi](#private-park-wi-fi-dashboard)** serves the authenticated household dashboard. [Browser tours](#browser-tours) use separate guest builds.
 
 ## Run on the Mac
 
 Double-click **Open Park Avenue.command** or **Open Ferguson.command** on this Mac. Each opens its existing local dashboard or starts it first. Keep the terminal open while using the viewer.
 
-Ambient opens on the first camera with site-local time. Tap Explore to move around, choose cameras, set lighting and select any available scenes. Drag to orbit, pinch or scroll to zoom, and pan with two fingers or the right mouse button. Tap the active view to reset it. Ambient returns to the first camera and clears temporary date previews. Manual lighting and scene choices stay local to that home. Choose Auto and Automatic for real-time behavior.
+Ambient opens with site-local time. Tap Explore to move around, choose cameras, set lighting and select any available scenes. Drag to orbit, pinch or scroll to zoom, and pan with two fingers or the right mouse button. Tap the active view to reset it. Returning to Ambient clears temporary date previews. Manual lighting and scene choices stay local to that home. Choose Auto and Automatic for real-time behavior.
+
+The private 447 Ambient and Explore → Auto cameras share a Front yard → Back yard → Overview loop. Defaults give each view a full 60-second, 5° pan with moves of 10, 10 and 6 seconds. Use the top-right gear for per-view pan and travel times in seconds. Save settings stores all six times and the upcoming event layout in this browser. The gear also reports the viewport and pixel density. Drag directly on the house in either mode. The story reader stays open until dismissed. Elsewhere, after 90 seconds without interaction the display closes panels, cancels unsaved timing edits, clears date previews and returns to Ambient. A deliberate pause persists. Reduced motion starts paused.
+
+Run `npm run check:wall` with Chrome installed and the private 447 server running. This uses synthetic appointments to check the portrait Calendar Max at 720 × 1280, 1080 × 1920 and 1440 × 2560, phone sizes including 402 × 874 and 440 × 956, tablet sizes in both orientations, square windows and short landscape screens. It checks the gap above the controls and scrolling inside each card. Keep any optional WALL_SHOTS directory private. The house and some live readings can appear in captures.
+
+For the private 447 [interface palette](src/park-theme.css), Day uses light colors. Dusk and Night use dark colors. Auto reads the Home Assistant sun state through the existing local subscription. Only a night flag reaches the browser. The local solar calculation supplies a fallback if the state is missing. These preferences leave the guest and Ferguson views independent.
 
 Explore eases between presets along curved paths. Select another view to redirect from the current position or start dragging, pinching or scrolling to take control. System reduced motion skips flights. During **Loading…**, the current decorations remain visible while the next asset downloads, shaders compile and textures upload. The surroundings change color in step with the decorations. A failed scene load returns to Original.
 
-Use Node 22.13+ (Node 24 recommended) and Blender 4.5. From this directory run `npm ci` once after cloning.
+### Export and launch
 
-- `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.33_447_Birthday.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
+- The Park export uses filtered textures for closely spaced solar cells and cedar door boards. Blender retains the individual parts. The viewer adds two warm lights over the 441 front doors at dusk.
+- `npm run model` exports the saved master to `public/park-ave/compound.glb`. The default is `../../Blender/Working/ParkAveCompound_v1.40_441_Sliders.blend`. Override it with `export BLENDER_SOURCE="/absolute/path/to/new-master.blend"` in your terminal. Set `BLENDER_BIN` if Blender is outside /Applications.
 - `npm run dev` starts the viewer and data service at [127.0.0.1:4478](http://127.0.0.1:4478/). Drag to orbit, right-drag to pan and scroll to zoom. Stop with Control-C.
 
 - `npm run ferguson` serves the actual [Ferguson viewer](http://127.0.0.1:8113/) with eight exterior views, including Deck and Solar. It works offline and starts without readings.
-- `TWIN_SITE=ferguson npm run model` exports the meter-scale 8113_V22_Birthday_Porch.blend. Use FERGUSON_SOURCE for a relocated copy. V8 exports include baked shading and a treeline mask. Re-export after moving architecture or trees. The V1 normalization pass only applies to the old shell. Use an incremented V18 copy for further work. See the [authoring notes](../../Project%20Support/Ferguson/v18/README.md) and [tree credits](FERGUSON.md).
+- `TWIN_SITE=ferguson npm run model` exports the meter-scale 8113_V22_Birthday_Porch.blend. Use FERGUSON_SOURCE for a relocated copy. V8 exports include baked shading and a treeline mask. Re-export after moving architecture or trees. The V1 normalization pass only applies to the old shell. Use an incremented copy for further work. The local authoring notes live in `Project Support/Ferguson/v18/README.md` in the Blender workspace. See the [tree credits](FERGUSON.md).
 - Run `TWIN_SITE=ferguson npm run scene -- Christmas` and repeat for Halloween and Birthday. The Birthday export uses the shared 8113 collection for private entries with garden and heritage designs. Ferguson has no generic birthday selection. The private .local/ferguson/scenes.json replaces the public template. Restart Vite and rebuild the gift after edits. Never commit the personal schedule. Porch lights and manual sunlight are visual previews. Auto uses approximate solar orientation.
 - `npm run gift` on the Mac creates **dist/Ferguson Display.zip** from the Ferguson build only. Review the Ferguson calendar and public assets before copying. The [setup guide](FERGUSON.md) is included in the archive. Keep the entire dist directory on the development machine. It also contains Park Avenue.
 
+### Media on Park Avenue
+
+The private **Media** tab appears after the profiles when a player reports on, playing, buffering or paused. On each feed connection the server discovers player IDs and listens for changes. Only a boolean reaches the ambient view. The panel polls Home Assistant while open and hides players with unknown or unavailable states. The local server uses the existing credentials and returns filtered player states. Only explicit taps issue playback, track, volume, mute or power commands, after a fresh capability check. Devices can report different controls while off. The Chrome check uses simulated players and commands.
+
 ### Weather on either dashboard
+
+Private 447 Explore shows room temperatures, other sensor readings and each available thermostat’s current temperature, target and activity. It reuses the existing read-only stream. The private 447 card averages available current readings for each metric independently. Expand the forecast and open Current sources for temperatures, wind and relative humidity. The local service requests a rounded Kent grid from [Open-Meteo](https://open-meteo.com/en/docs) and KAKR observations from the [National Weather Service](https://www.weather.gov/documentation/services-web-api) every ten minutes on demand. Public readings expire after 90 minutes. Home Assistant provides the hourly forecast and scene conditions.
 
 Choose **Explore → Weather**. Start with Manual and a preset, then drag any slider. Wind direction is the direction it comes from, clockwise from north. Wind speed is in mph, and the transition time controls weather changes in seconds. Other sliders are visual percentages. Choose Disabled for the ordinary sky or Reset to restore Automatic with a three-second transition and clear the manual settings. Weather persists separately per site and runs in Ambient too.
 
@@ -59,15 +102,45 @@ Save in Blender, run `npm run model` in another terminal, then refresh. React an
 
 Restart `npm run dev`. **Live** means the initial subscription snapshot arrived. Missing or unavailable entities show **Unavailable** and unknown values show **Unknown**. A lost connection clears readings and retries. A rejected token or subscription requires correction and restart. The model works without credentials. Never put the token in a Vite variable, project file, Git or chat.
 
-The adapter uses the official [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/) and [authentication flow](https://developers.home-assistant.io/docs/auth_api/). It sends only authentication, a filtered subscription and heartbeat pings. There is no control endpoint. Keep the dev server on loopback. Run `npm test` for the local WebSocket tests and `npm run build` for the TypeScript and bundling check. The static build alone does not run the adapter.
+The adapter uses the official [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/) and [authentication flow](https://developers.home-assistant.io/docs/auth_api/). Over WebSocket it sends authentication, filtered entity subscriptions, an optional hourly forecast subscription for the private Park viewer and heartbeat pings. The optional private file `~/.config/park-ave-digital-twin/thermostats.json` is an array with a display `name`, a `climate.*` entity `id` and a `unit` matching the Home Assistant temperature setting. The readings stream hides restored and unavailable attributes. The private Park viewer also reads up to seven days of climate history and 24 hours of motion history on demand via filtered Home Assistant recorder GET requests. The first configured thermostat supplies the Home chart overlay. The server filters recorder attributes to measured temperature, setpoint and heat call status. Only `hvac_action: heating` contributes to recorded heating minutes. Optional `~/.config/park-ave-digital-twin/room-sensors.json` contains an array of objects with a `name` and a `metrics` map from Temperature and Humidity to sensor IDs and Motion to a binary sensor ID. Keep this file private, use Fahrenheit temperature sensors and restart the dev server after changes. Climate and lighting remain read-only. Keep the dev server on loopback. Run `npm test` for the local WebSocket tests and `npm run build` for the TypeScript and bundling check. The static build alone does not run the adapter.
+
+### Nexus home health
+
+See the [local monitor guide](tools/nexus/README.md) for coverage, thresholds, privacy, installation and stopping the Mac background checks.
+
+### Family planning
+
+To connect Google Calendar, keep the web client configuration in `~/.config/park-ave-digital-twin/google-client.json` and register `http://127.0.0.1:4478/oauth/google/callback` as its redirect URI. Set up `calendar-selection.json` in the same directory with `readOnly` set to `true` and a `calendars` array. Each entry needs an `id`, a display `label` and a `person` name or `null` for a household calendar. With the development server running, open [local calendar authorization](http://127.0.0.1:4478/oauth/google/start) on the Mac. The server stores the refresh token locally and requests read-only access to events.
+
+Under the clock, tap the Upcoming or Weather heading to fold its card. Tap the same heading to reopen. Both settings persist independently in this browser. Upcoming stays on the left and Weather on the right across phones, tablets, the wall display and desktop. If space is tight, scroll inside either card. Its heading and the bottom controls stay in place. Tap inside Weather for the detailed forecast.
+
+One row per person follows the combined calendar filters. Tap an event to see its time, location and description. Rows without an event open the personal calendar. Use the gear to choose Activity icons or Time first. Icon matching runs locally on the title and falls back to a calendar symbol. Family briefing opens with a rolling 24-hour summary, preparation advice and a shared Eastern timeline with one lane per person plus shared calendars. The agenda below includes locations and descriptions when supplied. Data status holds the original local summary and diagnostic sections. The new overview uses calendar facts directly in the browser.
+
+Double-click **Add shared calendar.command** and enter a unique name and Google embed URL, Google calendar ID or public HTTPS iCalendar URL. It tests access before updating the private `~/.config/park-ave-digital-twin/shared-calendars.json`. Allow two minutes for the calendar cache and refresh. Shared listings can be hidden with Calendars. A private shared source can have a `person` matching an existing profile. It then appears under that name in the family view, in the individual calendar and on the briefing timeline. They are optional and excluded from busy time, family recommendations and local model prompts.
+
+The private Family Calendar checks seven days of visible events for overlapping commitments, short transitions and preparation ideas. Overlap checks use the same assigned person or the same shared calendar and skip all-day and free entries. The dashboard requests 23 additional days of titles and event timing for milestone matching only, cached locally for up to 15 minutes. Source filters still apply. This additional window is excluded from the week grid, personal requests, local model and SQLite history.
+
+### Private 447 profiles
+
+Edit the private Markdown files in `~/.config/park-ave-digital-twin/profiles/` on the Mac. Each filename matches the calendar assignment name plus `.md`. Keep the existing `##` headings and write below them. Blank sections are fine. The first 400 characters of each field are used. Enter one favorite quote per line, including attribution if desired, up to 12. Reopen the person or wait for the calendar refresh. The dashboard has no profile editing or raw profile endpoint.
+
+The private server sends one selected profile and filtered remaining activities to Nexus, powered by local Qwen. Standalone `ollama run nexus` chats do not receive dashboard context. Saving a profile invalidates its cached tip. The model chooses a line from entered favorites or original reflections. The family overview receives no profile fields. Profile edits never write to calendars, Home Assistant or model weights. The calendar stays usable when Qwen is offline.
 
 ## Curated scenes
 
+Private 447 Explore has a scrollable icon row below the camera and lighting controls. A scene without a model displays the original house. Use the right-aligned theme icon above the Ambient controls or below the Explore scenes for the read-aloud dialog. Its accessible name includes the holiday. Each [story](src/holidayStories.json) is drafted locally, edited and stored with its closing question. A tap reads local text without a model request. The [scene schedule](profiles/park-ave/scenes.json) supports Easter and Memorial Day rules alongside fixed dates. Automatic decoration selection skips entries without an asset.
+
 Choose **Automatic** in the Scene menu to use today's New York date. **Original** removes all additions. A manual choice stays selected in this browser until changed. In development, use **Preview** under Automatic to try October 31 or December 25. **Today** or reloading clears the test date. The date affects only scene selection. Choose **Day** or **Night** for a reversible 6.5-second transition. **Auto** appears on sites with solar coordinates and the model's +X bearing. It computes approximate solar altitude and direction from UTC every 30 seconds, independently of the scene preview date. Below twilight the key light becomes simulated moonlight. The browser remembers lighting across scenes, yard views and reloads. Night simulates warm windows independently of live readings and physical lights.
+
+### Read-aloud history references
+
+- [Christmas lights at the Library of Congress](https://www.loc.gov/everyday-mysteries/browse-all-questions/item/who-invented-electric-christmas-lights/), [Esther Howland’s valentines](https://blogs.loc.gov/inside_adams/2016/03/esther-howland-and-the-business-of-love/) and [White House Easter Egg Roll](https://www.whitehousehistory.org/origins-of-the-white-house-easter-egg-roll)
+- [Memorial Day at Arlington](https://cem.va.gov/history/Memorial-Day-history.asp), [Juneteenth and Houston’s Emancipation Park](https://www.houstontx.gov/parks/pdfs/2011/EmancipationParkVisualizeTheDream.pdf) and [the Declaration of Independence](https://www.archives.gov/milestone-documents/declaration-of-independence)
+- [Stonewall and the first Pride march](https://www.loc.gov/item/today-in-history/june-28/), [Irish turnip lanterns](https://source.museum.ie/en-IE/Collections-Research/Collection/Top-things-to-see-in-the-Irish-Folklife-Collection/Artefact/Ghost-turnip/b202e8ea-0728-4b3d-b0f1-82660fe45ce9) and [the 1621 harvest gathering](https://plimoth.org/yath/unit-4/eye-witness-account-of-the-1621-harvest-celebration)
 
 ### Edit and export
 
-1. In the saved v1.33 working file choose **Scene** in Blender's top bar. In the adjacent view-layer menu choose **447 | Birthday**, **447 | Christmas**, **447 | Halloween** or **ViewLayer** for the original. Hover over the 3D view and press Z, then click Rendered. For F12, temporarily enable **Use for Rendering** for the preview layer. Leave it disabled during normal work.
+1. In the saved v1.40 working file choose **Scene** in Blender's top bar. In the adjacent view-layer menu choose **447 | Birthday**, **447 | Christmas**, **447 | Halloween** or **ViewLayer** for the original. Hover over the 3D view and press Z, then click Rendered. For F12, temporarily enable **Use for Rendering** for the preview layer. Leave it disabled during normal work.
 2. Edit the variant collection and save. For a new version, set `BLENDER_SOURCE` to its absolute path as above. Register the filename in [profiles/park-ave/scenes.json](profiles/park-ave/scenes.json) before running the named exporter. From this directory run just the desired command.
 
    ```sh
@@ -102,9 +175,21 @@ The existing subscription carries the confirmed state, brightness and RGB when s
 
 ## Surroundings
 
-The two [editable Blender companions](../../Project%20Support/Surroundings/README.md) link their own property for scale. Save a companion and run `npm run surroundings` for Park Avenue or `TWIN_SITE=ferguson npm run surroundings` for Ferguson. Refresh to load the optional site-local `surroundings.glb`. This works with Ambient, Explore, solar lighting and seasonal previews. Keep the linked reference out of the export. The static backdrop meshes are batched in the browser. Sky haze and the far clipping plane adapt to camera distance.
+The two editable Blender companions in the local `Project Support/Surroundings` directory link their own property for scale. Save a companion and run `npm run surroundings` for Park Avenue or `TWIN_SITE=ferguson npm run surroundings` for Ferguson. Refresh to load the optional site-local `surroundings.glb`. This works with Ambient, Explore, solar lighting and seasonal previews. Keep the linked reference out of the export. The static backdrop meshes are batched in the browser. Sky haze and the far clipping plane adapt to camera distance.
+
+## Private Park Wi-Fi dashboard
+
+The owner service uses HTTPS and Basic authentication on port 4479. These instructions assume an enrolled Mac with a local certificate, network settings and login agent. Run **Show Wi-Fi Login.command** on that Mac to view its current address and credentials. Keep the password private. AirDrop only the public certificate in `.local/iPhone` from this Mac and install it on the owner's phone. Follow [Apple's certificate trust steps](https://support.apple.com/en-us/102390). Never dismiss a certificate mismatch. Renew the certificate and update trusted certificates on enrolled devices before expiry.
+
+The login agent `local.park-ave.wifi` runs a copy of `tools/private-wifi/serve.mjs` under `~/Library/Application Support/Park Avenue WiFi`. It binds one private IPv4 address and requires the enrolled home network and a same-subnet client. A new Mac address assignment or changed router can stop service. The agent starts at user login and restarts on exit. FileVault requires the first unlock after a cold boot. Screen locking is fine. Keep the Mac powered and awake. The agent includes its own calendar, media, weather, briefing, history and live sensor handlers. It runs without Terminal or the loopback development server. Only named data endpoints and the media action route are available through the authenticated server. No Vite development files, OAuth setup, guest tunnels or router forwarding belong on this listener.
+
+On touch devices and Safari the initial view uses a day or night still from the 447 camera with live panels. Play and Explore load interactive 3D with 512 px texture limits, no real-time shadows or multisampling and a pixel ratio of one. The stills cover Original and Christmas. Other scenes are available in 3D.
+
+After model or framing changes run `node tools/private-wifi/views.mjs` with 4478 running to capture the four house backgrounds in the ignored .local/mobile folder. Inspect them for stray overlays. For application or model changes run `node tools/private-wifi/build.mjs` from this directory to refresh the private frontend, mobile GLB, data handlers and service. Restart after building using `launchctl kickstart -k gui/$(id -u)/local.park-ave.wifi` so new asset names load. Stop with `launchctl bootout gui/$(id -u)/local.park-ave.wifi` until next login. To resume use `launchctl bootstrap gui/$(id -u) "$HOME/Library/LaunchAgents/local.park-ave.wifi.plist"`.
 
 ## Browser tours
+
+The two-home chooser requires local thumbnails at `tools/gallery/park-ave.jpg` and `tools/gallery/ferguson.jpg`. These generated images stay outside Git. Each tour also requires the corresponding exported house and scene assets.
 
 Run **Home Wi-Fi Tours.command** on the Mac while connected to your trusted network. Open the printed address on a device on the same network. The address changes each start. This HTTP menu on port 4480 offers both houses without any private readings. Avoid shared or public Wi-Fi. Use **Stop Wi-Fi Tours.command** to finish.
 

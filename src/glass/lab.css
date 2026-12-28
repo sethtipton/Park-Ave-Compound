@@ -1,0 +1,80 @@
+.laboratory p{padding:0;text-align:left}
+.laboratory{background:#0e1a20;color:#f5f4ec;min-height:100dvh;font:15px/1.42 'Avenir Next',sans-serif;--line:1px solid #d9f8ff25;--muted:#b0c5ca}
+.laboratory>header,.toolbar,.row,.engine,.buttons,.demo-many,.lab-cell{display:flex;align-items:center;gap:12px}
+.laboratory>header{padding:14px clamp(14px,2vw,40px);border-bottom:var(--line)}
+.laboratory a{color:#b2e5da;text-decoration:none;font-weight:600;padding:10px 12px 10px 0}
+.laboratory h1{font:clamp(24px,2.4vw,37px) Georgia,serif;text-transform:none;letter-spacing:-.03em}
+.laboratory>header span{margin-left:auto;color:var(--muted)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) clamp(312px,25vw,440px)}
+.play{min-width:0;padding:18px 2vw}
+.inspector{padding:18px 22px 48px;background:#14232b;border-left:var(--line)}
+.laboratory fieldset{padding:0;border:none;margin:0;min-width:0}
+.laboratory :is(.toolbar,.inspector,header,.metrics) :is(button,select,.upload),.laboratory input[placeholder]{background:#ffffff09;border:var(--line);color:inherit;border-radius:14px;cursor:pointer;padding:0 13px;min-height:44px;font:600 14px 'Avenir Next',sans-serif}
+.laboratory select{max-width:100%;color-scheme:dark}
+.laboratory option{background:#15282e}
+.laboratory :is(.toolbar,.inspector,header) button:hover{background:#ffffff18}
+.laboratory button:disabled,.laboratory input:disabled{opacity:.44;cursor:default}
+.laboratory :is(header,.inspector) button.primary,.laboratory :is(.engine,.toolbar) button[aria-pressed=true]{color:#0d3438;background:#b7eadd}
+.laboratory .row{justify-content:space-between;min-height:48px}
+.inspector .engine{margin-top:12px;gap:4px}
+.engine button{flex:1}
+.inspector p,.laboratory footer,.laboratory .knob small{color:var(--muted);font:13px/1.45 'Avenir Next',sans-serif;letter-spacing:0;margin:10px 0 14px}
+.lab-section{border-top:var(--line);padding:4px 0}
+.inspector .lab-section>button.row{width:100%;padding:0;background:none;border:0;font-size:16px}
+.inspector input,.g-controls input{accent-color:#9cdccf}
+.inspector input[type=checkbox]{width:21px}
+.inspector input[type=color]{padding:0;width:48px;height:28px;min-height:28px}
+.inspector .knob{display:block;padding:10px 0}
+.inspector .knob span{min-height:0}
+.inspector .knob b{font-variant-numeric:tabular-nums;color:#a7eadb}
+.inspector .knob input{display:block;width:100%;max-width:none;padding:0;margin:0;min-height:30px}
+.inspector .upload{position:relative;display:grid;align-items:center;overflow:hidden}
+.upload input{position:absolute;inset:0;opacity:0}
+.upload:focus-within{outline:2px solid #ffd68b}
+.metrics svg{margin:14px 0;width:100%;background:#0a151b}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;color:var(--muted);font-size:12px}
+.readout b{display:block;font-size:20px;color:white}
+.metrics select,.metrics .primary{width:100%;margin-bottom:8px}
+.toolbar{flex-wrap:wrap;margin-bottom:16px}
+.toolbar button{margin-left:auto}
+.lab-stage{position:relative;display:flex;isolation:isolate;min-height:max(600px,100dvh - 230px);overflow:hidden;border-radius:26px;container-type:inline-size}
+.lab-sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lab-cell{position:relative;flex:1;min-width:0;justify-content:center;padding:62px 12px 32px}
+.lab-cell+.lab-cell{border-left:1px solid #fffa}
+.lab-cell>span{position:absolute;top:18px;left:18px;font-size:13px;letter-spacing:.045em;padding:7px 14px;border-radius:28px;background:#0b222cbd;color:white}
+.demo{display:grid;gap:14px;width:min(100%,350px)}
+.demo-panel span{font-size:12px;font-weight:600;letter-spacing:.16em;color:#ffdfae}
+.demo-panel strong{display:block;font:64px/1.25 Georgia,serif;letter-spacing:-.04em}
+.demo-panel p{margin:0 0 14px}
+.demo-panel svg{width:100%;display:block}
+.buttons{justify-content:center}
+.buttons button{font-weight:600;min-height:48px}
+.buttons .round{font-size:22px}
+.g-controls input[type=range]{width:68%}
+.g-controls{padding-block:10px}
+.demo-many{flex-wrap:wrap;justify-content:center}
+.demo-scroll{height:165px;overflow:auto}
+.demo.scene-7{width:90%}
+.scene-7 .demo-panel{min-height:38vh}
+.glass-root dialog[open]{animation:arrive var(--lg-ms) ease-out}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}}
+@container (width < 860px){.three .lab-cell{min-height:610px}}
+@container (width < 1000px){.three .g-panel{padding:13px}.three .g-dock button{font-size:12px;padding:0 3px}}
+@media(min-width:901px){
+ .laboratory{display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr)}
+ .bench{min-height:0}.play,.inspector{overflow-y:auto}
+}
+@media(max-width:900px){
+ .bench{display:block}
+ .laboratory>header{flex-wrap:wrap;gap:6px}
+ .laboratory>header span{display:none}
+ .laboratory>header button{margin-left:auto}
+ .toolbar{gap:6px}
+ .laboratory .toolbar :is(select,button){padding:0 7px;font-size:13px}
+ .lab-stage{min-height:540px}
+ .play{padding:12px}
+ .inspector{padding:12px 18px 50px}
+}
+.lab-stage.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.play{container-type:inline-size}
+@container (width < 860px){.lab-stage.three{grid-template-columns:1fr;grid-auto-rows:1fr}}

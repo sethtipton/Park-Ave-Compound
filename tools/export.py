@@ -71,6 +71,10 @@ for item in graph.object_instances:
             simplify_canopy(meshes[pointer])
     placements[key] = (meshes[pointer], item.matrix_world.copy(), obj['twin_id'])
 
+if not ferguson:
+    import runpy
+    runpy.run_path(str(Path(__file__).with_name('garage.py')))['finish'](placements)
+
 # Only edit in-memory datablocks in this disposable background process.
 seen = {}
 for mat in data.materials:
