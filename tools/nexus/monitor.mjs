@@ -13,7 +13,7 @@ import {pathToFileURL} from 'node:url'
 
 const minute=60000,day=1440*minute
 export const defaults={quietDays:7,offlineMinutes:15,staleHours:6,batteryPercent:20,
-  humidityPercent:65,humidityMinutes:120,heatMinutes:45,minRiseF:0.5,backupDays:8,
+  heatMinutes:45,minRiseF:0.5,backupDays:8,
   retentionDays:90,ignore:[],watch:[]}
 const number=v=>v!=null&&String(v).trim()!==''&&Number.isFinite(+v)?+v:null
 const valid=s=>s&&!s.attributes.restored&&!['unavailable','unknown',''].includes(s.state)
@@ -70,8 +70,6 @@ export function evaluate(db,input,config,now=Date.now()){
         if(Number.isFinite(report)&&now-report>r.staleHours*60*minute)
           alert('stale:'+id,watch.get(id)+' has not reported for over '+r.staleHours+' hours.')
         else metrics[id]=n
-        if(metrics[id]!=null&&key==='Humidity'&&s.attributes.unit_of_measurement==='%'&&n>=r.humidityPercent&&delay('humid:'+id,r.humidityMinutes))
-          alert('humid:'+id,room.name+' humidity has stayed at or above '+r.humidityPercent+'% for '+r.humidityMinutes+' minutes.')
       }
     }
     for(const {id,name,unit} of thermostats){

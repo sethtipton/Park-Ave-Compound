@@ -14,7 +14,7 @@ try{
   await p.goto('http://127.0.0.1:4478/',{waitUntil:'domcontentloaded'})
   await p.locator('main canvas').first().waitFor()
   await p.waitForFunction(()=>document.querySelector('main>output')?.textContent==='')
-  await p.addStyleTag({content:'main>:not(:has(canvas)),main>nav,main>.shade,.park-bar,.lens,.story-ambient,.glass-root>svg{visibility:hidden!important}'})
+  await p.addStyleTag({content:'main>:not(:has(canvas)),main>nav,main>.shade,.park-bar,.lens,.glass-root>svg{visibility:hidden!important}'})
   await p.waitForTimeout(1800)
   await p.locator('main canvas').first().screenshot({path:'.local/mobile/'+scene+lighting+'.jpg',quality:87})
   await p.close()

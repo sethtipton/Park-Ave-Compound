@@ -69,3 +69,9 @@ test('a sustained gap needs a full hour, live confirmation and no missing segmen
   series[0].points.push([now-minute,null],[now-1000,75])
   assert.equal(gap(),undefined)
 })
+test('the home report quietly suggests action only for fresh out-of-range rooms',()=>{
+  for(const [v,age,side] of [[38,1,'below'],[50,1,undefined],[51,1,'above'],[65,361,undefined]]){
+    const result=report([state('sensor.h',String(v),'humidity','%',age)])
+    assert.equal(result.comfort.advice[0]?.side,side)
+  }
+})

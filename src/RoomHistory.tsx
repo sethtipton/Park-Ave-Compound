@@ -1,6 +1,8 @@
 import {useEffect,useState} from 'react'
 import type {RoomReading,Snapshot,ThermostatReading} from './display'
 import {freshHours} from './activityWeather'
+import {floorReadings} from './floorReadings'
+import {comfort,preferred,humidityBand} from '../tools/nexus/comfort.mjs'
 import './rooms.css'
 
 type Point=[number,number|null]
@@ -63,8 +65,8 @@ function Axis({hours,at}:{hours:number,at:number}){
     (hours>24?dateLabel:hours===1?clock:hour).format(at-hours*3600000*f):'Now'}</span>)}</div>
 }
 
-const palette=[['var(--park-temperature)','var(--park-blue)'],['var(--park-coral)','var(--park-green)'],['var(--park-pink)','var(--park-violet)'],['var(--park-lime)','var(--park-cyan)']]
-type Series={color:string,value:string,runs:Run[],low:number,high:number}
+const palette=['var(--park-blue)','var(--park-coral)','var(--park-violet)','var(--park-green)']
+type Series={room?:string,color:string,value:string,runs:Run[],low:number,high:number}
 function scale(series:Series[]){
   const active=series.filter(s=>s.runs.length)
   if(!active.length)return {low:0,high:1,empty:true}
@@ -94,41 +96,80 @@ function thermostatPlot(t:ThermostatReading,history:History|null|undefined,at:nu
 }
 
 function Climate({rows,hours,at,cursor,thermostat:t}:{rows:Series[][],hours:number,at:number,cursor:number,thermostat?:ReturnType<typeof thermostatPlot>}){
-  const scales=[scale([...rows.map(row=>row[0]),...(t?[t.temperature,t.target]:[])]),scale(rows.map(row=>row[1]))]
-  function ticks(i:number){
-    const {low,high,empty}=scales[i]
-    return <div className="room-scale">{!empty&&[high,(high+low)/2,low].map(n=>
-      <span key={n}>{format.format(n)}{i?'%':'°'}</span>)}</div>
+  const [focus,pick]=useState('')
+  const selected=rows.length>1&&rows.some(pair=>pair[0].room===focus)?focus:''
+  function lane(metric:number){
+    const lines=rows.map(pair=>pair[metric])
+    if(!metric&&t)lines.push(t.temperature,t.target)
+    const bounds=scale(lines),empty=bounds.empty
+    const low=metric?Math.min(bounds.low,preferred[0]-2):bounds.low
+    const high=metric?Math.max(bounds.high,preferred[1]+2):bounds.high
+    const y=(v:number)=>92-84*(v-low)/(high-low)
+    const tight=metric&&high-low>42
+    const unit=metric?'%':'°'
+    return <div className="climate-lane">
+      <div className="lane-title">{metric?'Humidity · Preferred '+preferred.join('–')+'%':'Temperature · °F'}</div>
+      <div className="room-plot">
+        <div className="room-scale">{!empty&&(metric?[preferred[1],preferred[0]]:[high,(high+low)/2,low]).map(n=>
+          <span key={n} style={{top:y(n)+'%',...(tight?{transform:n===preferred[1]?'translateY(-100%)':'none'}:{})}}>{format.format(n)}{unit}</span>)}</div>
+        <div className="plot-surface">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 8H100M0 50H100M0 92H100M25 0V100M50 0V100M75 0V100" stroke="var(--park-grid)" strokeDasharray="3 4" fill="none" vectorEffect="non-scaling-stroke"/>
+            {!!metric&&!empty&&<g className="humidity-band">
+              <rect x="0" y={y(preferred[1])} width="100" height={y(preferred[0])-y(preferred[1])} fill="currentColor" opacity=".09"/>
+              {preferred.map(v=><path key={v} d={'M0 '+y(v)+'H100'} stroke="currentColor" strokeDasharray="5 4" vectorEffect="non-scaling-stroke"/>)}
+            </g>}
+            {lines.map((line,k)=>{
+              const target=line===t?.target
+              const dim=selected&&line.room!==selected&&!target
+              return <path key={k} className={target?'setpoint-line':line===t?.temperature?'thermostat-line':undefined}
+                d={trace(line.runs,low,high).line} fill="none" stroke={line.color} opacity={dim ? .16 : 1}
+                strokeDasharray={target?'7 5':undefined} strokeWidth={target?1.6:selected===line.room?3:2.2}
+                strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
+            })}
+          </svg>
+          {!empty&&cursor<100&&<i className="plot-cursor" style={{left:cursor+'%'}}/>}
+          {lines.map(({runs,color,room},k)=>{
+            if(selected&&room!==selected)return null
+            const point=runs.find(r=>r.x<=cursor&&(cursor<r.end||cursor===100&&r.end===100))
+            return point&&<i key={k} className="plot-dot" style={{color,left:cursor+'%',top:92-84*(point.v-low)/(high-low)+'%'}}/>
+          })}
+          {empty&&<span className="plot-empty">No readings</span>}
+        </div>
+        {!metric&&t&&<div className="heat-track" aria-hidden>
+          {t.heat.map(r=><i key={r.x} className={r.v?'heat-on':''} style={{left:r.x+'%',width:(r.end-r.x)+'%'}}/>)}
+          {cursor<100&&<b style={{left:cursor+'%'}}/>}
+        </div>}
+        {metric===1&&<Axis hours={hours} at={at}/>}
+      </div>
+    </div>
   }
   return <figure className="climate">
-    <figcaption><span>Temperature °F</span><span>Humidity %</span></figcaption>
-    <div className="room-plot">
-      {ticks(0)}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 8H100M0 50H100M0 92H100M25 0V100M50 0V100M75 0V100" stroke="var(--park-line)" fill="none" vectorEffect="non-scaling-stroke"/>
-        {rows.map((pair,k)=>pair.map(({color,runs},i)=>{
-          const {low,high}=scales[i]
-          return <path key={k+'-'+i} d={trace(runs,low,high).line} fill="none" stroke={color}
-            strokeDasharray={i?'5 4':undefined} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
-        }))}
-        {t&&[t.temperature,t.target].map(({color,runs},i)=>
-          <path key={color} className={i?'setpoint-line':'thermostat-line'} d={trace(runs,scales[0].low,scales[0].high).line}
-            stroke={color} strokeWidth={i?2:4} strokeDasharray={i?'9 5':undefined} fill="none" vectorEffect="non-scaling-stroke"/>)}
-        {cursor<100&&<path d={'M'+cursor+' 0V100'} stroke="var(--park-ink)" vectorEffect="non-scaling-stroke"/>}
-      </svg>
-      {ticks(1)}
-      {t&&<div className="heat-track" aria-hidden>
-        {t.heat.map(r=><i key={r.x} className={r.v?'heat-on':''} style={{left:r.x+'%',width:(r.end-r.x)+'%'}}/>)}
-        {cursor<100&&<b style={{left:cursor+'%'}}/>}
-      </div>}
-      <Axis hours={hours} at={at}/>
-    </div>
+    {rows.length>1&&<figcaption aria-label="Highlight a room">{rows.map(([line])=>
+      <button key={line.room} aria-pressed={selected===line.room} style={{color:line.color}}
+        onClick={()=>pick(selected===line.room?'':line.room!)}><i/>{line.room}</button>)}</figcaption>}
+    {lane(0)}
     {t&&<div className="thermostat-key">
       <span style={{color:t.temperature.color}}>{t.name} <b>{t.temperature.value}</b></span>
       <span>Setpoint <b>{t.target.value}</b></span>
       <span className="heat-key">Heat call · {t.action}{t.heat.length?' · '+t.minutes+' min recorded':' · No history'}{t.unknown>0&&t.heat.length>0?' · '+t.unknown+' min unknown':''}</span>
     </div>}
+    {lane(1)}
   </figure>
+}
+
+function FloorCards({snapshot}:{snapshot:Snapshot}){
+  return <div className="floor-cards">{floorReadings(snapshot).map(({name,temp,rh,source},i)=>
+    <div key={name}>
+      <b><svg aria-hidden viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" fill="none">
+        <path d="M3 10 12 3l9 7v11H3Z"/><path d={i?'M6 10 12 5.5 18 10v2H6Z':'M6 15H18V19H6Z'} fill="currentColor" stroke="none"/>
+      </svg>{name}</b>
+      <div><strong>{temp==null?'—':format.format(temp)+'°F'}</strong>
+        {rh!=null&&<span aria-label={'Humidity '+Math.round(rh)+'%'}>
+          <svg aria-hidden viewBox="0 0 16 20" fill="currentColor"><path d="M8 1C6 5 1.5 9 1.5 12a6.5 6.5 0 0 0 13 0C14.5 9 10 5 8 1Z"/></svg>
+          {Math.round(rh)}%</span>}</div>
+      <small>{source}</small>
+    </div>)}</div>
 }
 
 export function Rooms({snapshot}:{snapshot:Snapshot}){
@@ -144,7 +185,7 @@ export function Rooms({snapshot}:{snapshot:Snapshot}){
   const rooms=[...new Set(readings.map(r=>r.room))].map((room,k)=>{
     const reading=(label:string)=>readings.find(r=>r.room===room&&r.label===label)
     const points=(data:History|null|undefined,label:string)=>data?.series.find(s=>s.room===room&&s.label===label)?.points??[]
-    const pair=['Temperature','Humidity'].map((label,i)=>{
+    const pair=['Temperature','Humidity'].map(label=>{
       const series=points(history,label),r=reading(label)
       const runs=intervals(series,at,hours)
       const values=runs.map(run=>run.v)
@@ -152,7 +193,8 @@ export function Rooms({snapshot}:{snapshot:Snapshot}){
       const picked=series.filter(([t])=>t<=instant).at(-1)?.[1]??null
       const value=r?display(r,cursor===100||!history?r.value:picked):'—'
       const bounds=!runs.length||!r?'No history':low===high?'Steady':format.format(low)+' – '+display(r,high)
-      return {label,value,bounds,low,high,runs,color:palette[k%palette.length][i],live:r?.value!=null}
+      const band=label==='Humidity'&&r?.unit==='%'?humidityBand(cursor===100||!history?snapshot.status==='Live'?r?.value:null:picked):undefined
+      return {room,label,value,band,bounds,low,high,runs,color:palette[k%palette.length],live:r?.value!=null}
     })
     const motion=reading('Motion')
     const activity=trace(intervals(points(daily,'Motion'),motionAt,24),0,1,true)
@@ -161,20 +203,32 @@ export function Rooms({snapshot}:{snapshot:Snapshot}){
   const thermostat=snapshot.thermostats?.[0]
   const plot=thermostat?thermostatPlot(thermostat,history,at,hours,cursor):undefined
   if(!rooms.length&&!plot)return <p>Room sensors unavailable</p>
+  const [first,second]=floorReadings(snapshot)
+  const diff=first.temp!=null&&second.temp!=null?Math.round(second.temp-first.temp):null
+  const humidities=readings.filter(r=>snapshot.status==='Live'&&r.label==='Humidity'&&r.unit==='%'&&humidityBand(r.value))
+  const {advice}=comfort(humidities.map(r=>({name:r.room,rh:r.value})))
   return <section className="room-data" aria-label="Indoor climate">
-    <div className="room-title">
-      <select aria-label="Climate history range" value={hours} onChange={e=>{range(+e.target.value);move(100)}}>
-        {[1,6,12,24,72,168].map(h=><option key={h} value={h}>{h===1?'1 hour':h<=24?h+' hours':h/24+' days'}</option>)}
-      </select>
-      {history?<label>{highlight}<input type="range" min={0} max={100} step={.1} value={cursor}
-        aria-label="Inspect climate history" aria-valuetext={highlight} onChange={e=>move(+e.target.value)}/></label>:
-        <span>{history===null?'History unavailable':'Loading…'}</span>}
+    {(diff!=null||!!humidities.length)&&<div className="home-summary">
+      {diff!=null&&<b>{diff?'Upstairs is about '+Math.abs(diff)+'°F '+(diff>0?'warmer':'cooler')+'.':'Both floors are about the same temperature.'}</b>}
+      {!!humidities.length&&!advice.length&&<div>All reporting rooms are within your {preferred.join('–')}% humidity range.</div>}
+      {advice.map(({names,side,tip})=><div key={side}><strong>{names.join(', ')}</strong> · {side} {side==='below'?preferred[0]:preferred[1]}%. {tip}</div>)}
+    </div>}
+    <div className="climate-header">
+      <FloorCards snapshot={snapshot}/>
+      <div className="room-title">
+        <b>History</b>
+        <select aria-label="Climate history range" value={hours} onChange={e=>{range(+e.target.value);move(100)}}>
+          {[1,6,12,24,72,168].map(h=><option key={h} value={h}>{h===1?'1 hour':h<=24?h+' hours':h/24+' days'}</option>)}
+        </select>
+        {history?<label>{highlight}<input type="range" min={0} max={100} step={.1} value={cursor}
+          aria-label="Inspect climate history" aria-valuetext={highlight} onChange={e=>move(+e.target.value)}/></label>:
+          <span>{history===null?'History unavailable':'Loading…'}</span>}
+      </div>
     </div>
-    {history?.source&&<small className="history-source">{history.source==='Recorder'?'Home Assistant Recorder · Voyager unavailable':'Voyager'+(history.fallback?.length?' · Recorder for '+history.fallback.join(', '):'')} · Gaps indicate missing data</small>}
     <Climate thermostat={plot} rows={rooms.map(r=>r.pair)} hours={hours} at={at} cursor={cursor}/>
     {rooms.map(({room,pair,motion,activity})=><details className="home-fold room-fold" key={room}>
-      <summary><b>{room}</b>{pair.map(c=><span key={c.label} style={{color:c.color}} aria-label={c.label+' '+c.value}>
-        <i/>{c.value}</span>)}</summary>
+      <summary><b>{room}</b>{pair.map(c=><span key={c.label} style={{color:c.color}} data-band={c.band} aria-label={[c.label,c.value,c.band].filter(Boolean).join(' ')}>
+        <i/>{c.value}{c.band==='below'?' ↓':c.band==='above'?' ↑':''}</span>)}</summary>
       <div className="room-bounds">{pair.map(c=><span key={c.label} style={{color:c.color}}>{c.bounds}</span>)}</div>
       <Climate rows={[pair]} hours={hours} at={at} cursor={cursor}/>
       {motion&&<figure className="motion"><figcaption>Motion · 24 hours <b>{motion.value==null?'Unavailable':motion.value?'Detected':'Clear'}</b></figcaption>
@@ -184,6 +238,7 @@ export function Rooms({snapshot}:{snapshot:Snapshot}){
         </svg><Axis hours={24} at={motionAt}/></>:<small>{daily===undefined?'Loading…':'No motion history'}</small>}
       </figure>}
     </details>)}
+    {history?.source&&<small className="history-source">Gaps show where readings are missing.</small>}
   </section>
 }
 

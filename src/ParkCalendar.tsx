@@ -1,7 +1,9 @@
 import {dailyPlan,planWeek,overlapsBusy,milestone} from './planning'
-import {calendarNote,dailyThought} from './calendarNote'
+import {calendarNote} from './calendarNote'
 import type {Snapshot} from './display'
 import {activityWeather,weatherLabel} from './activityWeather'
+import {Credit,KidsDay} from './FamilyDay'
+import {AdultDay,type FamilyContext} from './DayGlance'
 import './week.css'
 import {useEffect,useState,useRef,type CSSProperties} from 'react'
 
@@ -301,47 +303,80 @@ function Planning({s,snapshot}:{s:Family,snapshot:Snapshot}){
     milestones.push(...planWeek(events,extra.sources,s.days[0].slice(0,10),now,()=>undefined).milestones)
   }
   const partial=extra?.sources.some(c=>selected.has(c.label)&&c.failed)
-  const groups:[string,string[]][]=[['Possible overlaps',conflicts],['Prepare ahead',prep],['Milestones',milestones]]
+  const groups:[string,string[]][]=[['Schedule conflicts',conflicts],['Get ready',prep],['Coming up',milestones]]
   return <div className="calendar-plans">
     {groups.map(([label,items])=>items.length>0&&<details key={label} className="home-fold">
-      <summary><b>{label}</b><span>{items.length} · {label==='Milestones'&&extra?'30':'7'} days</span></summary>
+      <summary><b>{label}</b><span>{items.length} · {label==='Coming up'&&extra?'30':'7'} days</span></summary>
       <ul>{items.map((text,i)=><li key={i}>{text}</li>)}</ul>
     </details>)}
     {!s.person&&(later===null||partial)&&<small>Some later milestones are unavailable.</small>}
   </div>
 }
 
-export function Profile({name,index,active,header,snapshot}:{name:string,index:number,active:boolean,header:(at?:number)=>React.ReactNode,snapshot:Snapshot}){
+export function Profile({name,index,active,header,snapshot,family}:{family:FamilyContext,name:string,index:number,active:boolean,header:(at?:number)=>React.ReactNode,snapshot:Snapshot}){
   const schedule=useSchedule(name,index)
   const tips=useTips(schedule,snapshot.status==='Live',snapshot)
   if(!active)return null
   return <section className="park-sheet" id="park-sheet" aria-label={name}>
     {header(schedule.data?.at)}<div className="park-sheet-body">
-    <SchedulePanel schedule={schedule} snapshot={snapshot} tips={tips}/></div></section>
+    <SchedulePanel schedule={schedule} snapshot={snapshot} tips={tips} family={family}/></div></section>
 }
 
-export function SchedulePanel({schedule:s,tips,snapshot}:{
+export function SchedulePanel({schedule:s,tips,snapshot,familyNext,family}:{
+  family?:FamilyContext
+  familyNext?:React.ReactNode
   schedule:ReturnType<typeof useSchedule>,tips?:Tips,snapshot:Snapshot
 }){
   const [view,pick]=useState(0)
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{
+    const update=()=>tick(Date.now())
+    const timer=setInterval(update,30000)
+    document.addEventListener('visibilitychange',update)
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update)}
+  },[])
   const [filters,show]=useState(false)
-  if(!s.data)return <p>{s.status}</p>
+  const child=!!s.person&&s.profileIndex>=2
   const tip=tips?.[s.person||'shared']
+  const kids=child&&view===0&&<KidsDay name={s.person} index={s.profileIndex} events={s.events} hasToday={!!s.today.length} now={now}
+    color={profileColors[s.profileIndex]} status={s.status} tip={tip} isNotice={e=>e.sources.every(i=>!!s.sources[i].community)}/>
+  if(!s.data)return <>{kids||<p>{s.status}</p>}</>
   const available=s.active.length>s.failed.length
   const remaining=s.today.filter(e=>e.allDay||Date.parse(e.end)>Date.now())
-  const next=remaining.find(e=>!e.allDay)
-  return <>
-    {!!s.failed.length&&<p role="status">Unavailable · {s.failed.map(c=>c.label).join(', ')}</p>}
-    {view===0&&available&&s.person&&<>
-      {next&&<p className="park-next"><b>{Date.parse(next.start)<=Date.now()?'Now':'Next · '+time(next,s.days[0])}</b> · {next.title}</p>}
-      <div className="personal-day">
-        <div><b>{tip?.text?'Nexus · '+clock.format(tip.at):'Your day'}</b>{' '}
-          {tip?.text??(tips?'Local briefing unavailable.':remaining.length?remaining.length+' remaining calendar '+(remaining.length===1?'entry':'entries')+' today.':s.status||'No more entries on today’s calendar.')}</div>
-        {tip?.cue&&<div><b>Plan ahead</b>{' '}{tip.cue}</div>}
-        {tip?.suggestion&&<div><b>Try this</b>{' '}{tip.suggestion}</div>}
-      </div>
-    </>}
-      {!s.person&&available&&view===0&&<CalendarNote s={s} snapshot={snapshot}/>}
+  const tomorrow=s.onDay(1)
+  const first=tomorrow.find(e=>!e.allDay)??tomorrow[0]
+  const counts=view===2?s.days.slice(0,7).map((_,i)=>s.onDay(i).length):[]
+  return <div className="calendar-layout">
+    <div className="calendar-brief">
+      {!s.active.length&&<p>Select a calendar to see its events.</p>}
+      {!!s.failed.length&&<p role="status">Unavailable · {s.failed.map(c=>c.label).join(', ')}</p>}
+      {kids}
+      {view===0&&available&&s.person&&!child&&family&&
+        <AdultDay s={s} now={now} family={family} snapshot={snapshot} tip={tip}/>}
+      {available&&!s.person&&view===0&&<>
+        <CalendarNote s={s} snapshot={snapshot}/>
+        {!s.commitments.some(e=>e.allDay||Date.parse(e.end)>Date.now())&&<p>No upcoming commitments this week.</p>}
+        {familyNext}
+      </>}
+      {available&&view===1&&<>
+        <b>{heading.format(Date.parse(s.days[1]))}</b>
+        <p>{tomorrow.length} {tomorrow.length===1?'event':'events'} tomorrow</p>
+        {first&&<p className="calendar-note"><b>{time(first,s.days[1])}</b> · {first.title}{!s.person&&' · '+members(s,first)}</p>}
+      </>}
+      {available&&view===2&&<>
+        <CalendarNote s={s} snapshot={snapshot}/>
+        <div className="calendar-counts" aria-label="Events per day">{counts.map((count,i)=><div key={i}>
+          <span>{shortDay.format(Date.parse(s.days[i]))}</span>
+          <i style={{width:100*count/Math.max(...counts,1)+'%'}}/>
+          <b>{count}</b>
+        </div>)}</div>
+      </>}
+      {available&&!s.person&&view===0&&remaining.some(e=>e.sources.some(i=>!s.sources[i].person&&!s.sources[i].community))&&<div className="park-tip">
+          {tip?.text??(tips?'Tip unavailable':'Preparing your tip…')}
+          {tip?.text&&<Credit at={tip.at}/>}
+        </div>}
+    </div>
+    <div className="calendar-main">
       <div className="park-connect">{tabs.map((label,i)=>
         <button key={i} aria-pressed={view===i} onClick={()=>pick(i)}>{label}</button>)}
         <button aria-expanded={filters} onClick={()=>show(!filters)}>Calendars · {s.active.length}/{s.sources.length} {filters?'−':'+'}</button>
@@ -354,21 +389,13 @@ export function SchedulePanel({schedule:s,tips,snapshot}:{
       })}{s.active.length<s.sources.length&&<button onClick={s.showAll}>Show all</button>}</div>}
       {filters&&<div className="park-filters">{s.sources.map(c=><label key={c.label}>
         <input type="checkbox" checked={s.selected(c)} onChange={()=>s.toggle(c.label)}/>{c.label}</label>)}</div>}
-      {!s.active.length?<p>Select calendars above.</p>:available&&
+      {available&&
         <Week key={view} view={view} s={s} snapshot={snapshot}/>}
-    {available&&!s.person&&view===0&&<>
-      {remaining.some(e=>e.sources.some(i=>!s.sources[i].person&&!s.sources[i].community))&&<div className="park-tip">
-        {tip?.text&&<small>Nexus · {clock.format(tip.at)}</small>}
-        {tip?.text??(tips?'Tip unavailable':'Preparing your tip…')}
-      </div>}
-    </>}
-    {available&&s.person&&view===0&&<Priorities s={s} snapshot={snapshot}/>}
-    {available&&view!==1&&<Planning s={s} snapshot={snapshot}/>}
-    {view===0&&available&&s.person&&<>
-      {!!s.onDay(1).length&&<details className="home-fold"><summary><b>Tomorrow</b><span>{s.onDay(1).length} planned</span></summary>
-        {s.onDay(1).map((e,i)=><EventRow key={e.start+i} event={e} day={s.days[1]} sources={s.sources} snapshot={snapshot} conflict={false}/>)}
-      </details>}
-      <p className="park-quote">{tip?.thought??dailyThought(s.today,s.days[0],s.profileIndex)}</p>
-    </>}
-  </>
+      {available&&s.person&&view===0&&<Priorities s={s} snapshot={snapshot}/>}
+      {available&&view!==1&&<Planning s={s} snapshot={snapshot}/>}
+      {view===0&&available&&s.person&&!!tomorrow.length&&<details className="home-fold"><summary><b>Tomorrow</b><span>{tomorrow.length} planned</span></summary>
+          {tomorrow.map((e,i)=><EventRow key={e.start+i} event={e} day={s.days[1]} sources={s.sources} snapshot={snapshot} conflict={false}/>)}
+        </details>}
+    </div>
+  </div>
 }

@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {defaultTiming,type Timing} from './flight'
+import {NexusHealth,useHealth} from './NexusHealth'
 import stories from './holidayStories.json'
 
 export function savedTiming(){
@@ -9,10 +10,15 @@ export function savedTiming(){
   }catch{}
   return defaultTiming
 }
+function SystemDetails(){
+  const health=useHealth()
+  return <div className="system-details"><NexusHealth health={health}/><a className="glass-link" href="/glass-lab">Glass Lab ↗</a></div>
+}
 export function SettingsButton({timing,apply,timeFirst,changeRows}:{timing:Timing,apply:(t:Timing)=>void,timeFirst:boolean,changeRows:(v:boolean)=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   const [draft,set]=useState(timing)
   const [rowStyle,chooseRow]=useState(timeFirst)
+  const [diagnostics,inspect]=useState(false)
   const [screenSize,resize]=useState('')
   useEffect(()=>{
     const measure=()=>resize(window.innerWidth+' × '+window.innerHeight+' CSS px · '+devicePixelRatio.toFixed(2)+'× pixel density')
@@ -26,7 +32,7 @@ export function SettingsButton({timing,apply,timeFirst,changeRows}:{timing:Timin
         <path d="M10 2h4l.6 2.6 2.2 1.2 2.5-.8 2 3.5-1.9 1.9v3.2l1.9 1.9-2 3.5-2.5-.8-2.2 1.2L14 22h-4l-.6-2.6-2.2-1.2-2.5.8-2-3.5 1.9-1.9v-3.2L2.7 8.5l2-3.5 2.5.8 2.2-1.2Z"/><circle cx="12" cy="12" r="3.4"/>
       </svg>
     </button>
-    <dialog className="display-settings" ref={dialog} aria-label="Display settings">
+    <dialog onClose={()=>inspect(false)} className="display-settings" ref={dialog} aria-label="Display settings">
       <header><h2>Display settings</h2><button onClick={()=>dialog.current?.close()} aria-label="Cancel">×</button></header>
       <fieldset className="row-choice"><legend>Upcoming events</legend>
         <button aria-pressed={!rowStyle} onClick={()=>chooseRow(false)}>Activity icons</button>
@@ -41,7 +47,10 @@ export function SettingsButton({timing,apply,timeFirst,changeRows}:{timing:Timin
           <b>{row[key]}s</b></label>)}
       </fieldset>)}
       <div className="timing-actions"><button onClick={()=>{set(defaultTiming);chooseRow(false)}}>Defaults</button><button onClick={()=>{if(draft!==timing)apply(draft);changeRows(rowStyle);dialog.current?.close()}}>Save settings</button></div>
-      <small>{screenSize}</small>
+      <details className="system-fold" open={diagnostics} onToggle={e=>inspect(e.currentTarget.open)}>
+        <summary>System details</summary>
+        {diagnostics&&<><small>{screenSize}</small><SystemDetails/></>}
+      </details>
     </dialog>
   </>
 }
@@ -64,16 +73,16 @@ const shapes:Record<string,string>={
  Autumn:'M12 22v-6M2 10l6 1 4-9 4 9 6-1-5 9H7Z'
 }
 function SceneIcon({name}:{name:string}){
- return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" aria-hidden>
+ return <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" aria-hidden>
    <path d={shapes[name]??shapes.Birthday}/></svg>
 }
-export function StoryButton({theme,ambient=false}:{theme:string,ambient?:boolean}){
+export function StoryButton({theme}:{theme:string}){
  const ref=useRef<HTMLDialogElement>(null)
  const story=(stories as Record<string,string>)[theme]
  if(!story)return null
  const paragraphs=story.split('\n\n')
  return <>
-   <button className={ambient?'story-link story-ambient':'story-link'} aria-label={'Read about '+theme} title={'Read about '+theme} aria-haspopup="dialog" onClick={()=>{
+   <button className="full story-link" aria-label={'Read about '+theme} title={'Read about '+theme} aria-haspopup="dialog" onClick={()=>{
      ref.current?.showModal()
      ref.current?.querySelector('article')?.scrollTo(0,0)
    }}>
@@ -85,15 +94,13 @@ export function StoryButton({theme,ambient=false}:{theme:string,ambient?:boolean
    </dialog>
  </>
 }
-export function SceneRow({names,mode,pick,models,theme}:{names:string[],mode:string,pick:(s:string)=>void,models:string[],theme:string}){
+export function SceneRow({names,mode,pick,models}:{names:string[],mode:string,pick:(s:string)=>void,models:string[]}){
  const placeholder=!models.includes(mode)
  return <div className="scene-library">
    <div className="scene-icons" role="group" aria-label="Scene">{names.map(name=>
      <button key={name} aria-pressed={name===mode} onClick={()=>pick(name)} title={name}>
        <SceneIcon name={name}/>{name}
      </button>)}</div>
-   <div className="scene-caption">{placeholder&&<span>Original house · model planned</span>}
-     <StoryButton theme={theme}/>
-   </div>
+   {placeholder&&<div className="scene-caption">Original house · model planned</div>}
  </div>
 }

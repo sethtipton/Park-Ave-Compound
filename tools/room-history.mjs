@@ -8,9 +8,9 @@ export function roomConfig(){
   const path=join(homedir(),'.config','park-ave-digital-twin','room-sensors.json')
   if(!existsSync(path))return []
   const rooms=JSON.parse(readFileSync(path,'utf8'))
-  return rooms.flatMap(({name,metrics})=>Object.entries(metrics).map(([label,id])=>{
+  return rooms.flatMap(({name,metrics,bedroom})=>Object.entries(metrics).map(([label,id])=>{
     if(typeof name!=='string'||typeof id!=='string'||!(label==='Motion'?/^binary_sensor\.[a-z0-9_]+$/:/^sensor\.[a-z0-9_]+$/).test(id))throw Error('Invalid room sensor')
-    return {id,label,room:name}
+    return {id,label,room:name,bedroom:bedroom===true}
   }))
 }
 

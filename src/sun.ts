@@ -16,3 +16,18 @@ export function sunAt(date:Date, site:Solar) {
   const elevation = Math.asin(s(lat)*s(d)+c(lat)*c(d)*c(h))/rad
   return {elevation, angle:Math.atan2(east,north)-site.bearing*rad}
 }
+
+// Find the two horizon crossings around local noon in Ohio. This is a
+// geometric estimate. Local hills, trees and refraction change actual visibility.
+export function ohioDaylight(day:string,site:Solar){
+  const noon=Date.parse(day+'T17:00Z'),half=12*3600000
+  function crossing(from:number,to:number,rising:boolean){
+    while(to-from>30000){
+      const mid=(to+from)/2
+      if((sunAt(new Date(mid),site).elevation>0)===rising)to=mid
+      else from=mid
+    }
+    return (from+to)/2
+  }
+  return Math.round((crossing(noon,noon+half,false)-crossing(noon-half,noon,true))/60000)
+}

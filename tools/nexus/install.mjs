@@ -27,7 +27,7 @@ seed('Preferences/Notifications.md','# Notifications\n\nEdit notifications.json 
 seed('Memory/Approved-Memories.md','# Approved memories\n\nManual notes only. No automatic learning or sharing.')
 const runtime=join(dir,'runtime','nexus')
 mkdirSync(runtime,{recursive:true})
-for(const file of ['digest.mjs','watch.mjs','notify.mjs','outlook.mjs','home.mjs','patterns.mjs','monitor.mjs','archive.mjs','overnight.mjs','memory.mjs','voyager.mjs','../room-history.mjs','../thermostats.mjs'])
+for(const file of ['digest.mjs','watch.mjs','notify.mjs','outlook.mjs','home.mjs','comfort.mjs','patterns.mjs','monitor.mjs','archive.mjs','overnight.mjs','memory.mjs','voyager.mjs','../room-history.mjs','../thermostats.mjs'])
   copyFileSync(new URL(file,import.meta.url),join(runtime,file))
 for(const script of ['monitor','watch']){
   const label=script==='monitor'?base:base+'.watch'

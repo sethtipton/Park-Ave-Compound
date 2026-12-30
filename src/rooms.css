@@ -6,14 +6,68 @@
 .room-data figure{border:var(--rule);background:var(--park-inset);margin:0 0 .55em;border-radius:16px;padding:.65em .95em}
 .room-data figcaption,.room-axis{display:flex;justify-content:space-between;gap:4px}
 .room-axis,.room-scale,.home-fold small{font-size:.82em;color:var(--park-muted)}
-.room-plot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .45em}
+.floor-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75em}
+.floor-cards>div{
+  --tone:var(--park-teal);
+  border:var(--rule);border-radius:18px;padding:.8em 1em;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 10%,transparent),var(--park-wash))
+}
+.floor-cards>div+div{--tone:var(--park-blue)}
+.floor-cards b,.floor-cards>div>div,.floor-cards span{display:flex;align-items:center;gap:.45em}
+.floor-cards b{color:var(--tone);font-size:.96em}
+.floor-cards b svg{width:1.3em;height:1.3em}
+.floor-cards>div>div{gap:.85em;margin:.3em 0;flex-wrap:wrap;line-height:1}
+.floor-cards strong{font:500 clamp(26px,2.35em,66px)/1 Georgia,serif;letter-spacing:-.035em}
+.floor-cards span{font-size:1.15em;color:var(--park-humidity);font-weight:600;gap:.22em}
+.floor-cards span svg{height:1em;width:.75em}
+.glass-root .park-sheet .floor-cards small{display:block;color:var(--park-muted);font-size:.81em}
+.room-data .climate{background:var(--park-wash);padding:.65em 1em .85em;border-radius:19px}
+.climate figcaption{justify-content:flex-start;flex-wrap:wrap;gap:.4em;padding-bottom:.5em}
+.park .climate figcaption button{
+ min-height:42px;padding:.3em .75em;gap:.45em;font-size:.92em;font-weight:650;
+ border-radius:2em;background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid transparent
+}
+.climate figcaption button i,.room-fold summary i{width:.62em;height:.62em;border-radius:50%;background:currentColor}
+.park .climate figcaption button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 15%,transparent)}
+.lane-title{font-weight:650;font-size:.9em;margin:.25em 0 .55em}
+.climate-lane+.climate-lane,.thermostat-key+.climate-lane{margin-top:.8em;padding-top:.55em;border-top:var(--rule)}
+.room-plot{display:grid;grid-template-columns:3.55em minmax(0,1fr);gap:.45em .72em;padding-right:.35em}
 .room-plot .room-axis{grid-column:2}
-.room-scale{display:flex;flex-direction:column;justify-content:space-between;padding-block:1.2em;text-align:right;font-variant-numeric:tabular-nums}
-.room-plot svg + .room-scale{text-align:left}
-.climate figcaption span,.room-fold summary span{display:flex;align-items:center;gap:.45em}
-.climate figcaption span:before,.room-fold summary i{content:"";width:1.4em;border-top:3px solid currentColor}
-.climate figcaption span:last-child:before,.room-fold summary span:last-of-type i{border-top-style:dashed}
-.room-data svg{display:block;width:100%;height:clamp(128px,19vh,280px);margin:.25em 0}
+.room-scale{position:relative;text-align:right;font-variant-numeric:tabular-nums}
+.room-scale span{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.room-scale span:first-child{top:8%}
+.room-scale span:last-child{top:92%}
+.plot-surface{position:relative;height:clamp(98px,13dvh,230px);background:linear-gradient(180deg,var(--park-inset),transparent);border-radius:9px}
+.room-fold .plot-surface{height:clamp(80px,9dvh,160px)}
+.plot-surface svg{display:block;width:100%;height:100%;overflow:visible}
+.plot-cursor{position:absolute;top:0;bottom:0;width:1px;background:var(--park-ink)}
+.plot-dot{position:absolute;width:.62em;height:.62em;transform:translate(-50%,-50%);background:currentColor;box-shadow:0 0 0 2px var(--park-surface);border-radius:50%}
+.plot-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--park-muted)}
+.room-title input{accent-color:var(--park-teal);min-width:0}
+.room-title>b{display:none}
+@media(min-width:960px) and (orientation:landscape){
+ .climate-header{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:1.25em;align-items:center;margin-bottom:.75em}
+ .room-title{flex-wrap:wrap;gap:.5em}
+ .room-title>b{display:block}
+ .room-title label{width:100%;justify-content:space-between}
+ .room-title input{flex:1;max-width:75%}
+ .floor-cards>div{padding:.6em 1em}
+}
+@media(max-width:670px){
+ .floor-cards{gap:7px}
+ .floor-cards>div{padding:.7em;border-radius:14px;font-size:13px}
+ .floor-cards>div>div{gap:.4em}
+ .floor-cards strong{font-size:clamp(21px,6.4vw,30px)}
+ .floor-cards span{font-size:1em}
+ .room-data .climate{padding:.6em .7em .8em}
+ .room-plot{gap:.4em;grid-template-columns:3em minmax(0,1fr)}
+ .plot-surface{height:clamp(80px,10.3dvh,115px)}
+ .thermostat-key+.climate-lane{margin-top:.5em;padding-top:.3em}
+ .room-title label{min-width:0}
+ .room-title select{font-size:13px}
+ .room-title input{width:clamp(56px,17vw,110px)}
+ .park .climate figcaption button{min-height:40px;padding:.2em .52em}
+}
 .park .home-fold{position:static;text-align:left;background:none;padding:0;border-radius:0;border-top:var(--rule)}
 .home-fold summary{padding:0;font:inherit;text-shadow:none;display:flex;align-items:center;gap:.8em;min-height:3.2em;cursor:pointer;list-style:none}
 .home-fold summary::-webkit-details-marker{display:none}
@@ -23,9 +77,8 @@
 .room-fold summary{display:grid;grid-template-columns:1fr minmax(6em,20%) minmax(5em,20%) auto}
 .room-fold summary span{margin:0}
 .room-bounds{display:flex;justify-content:space-between;font-size:.88em;margin-bottom:.4em}
-.room-fold .climate svg{height:110px}
 .motion{color:var(--park-positive)}
-.motion svg{height:2.2em}
+.motion svg{display:block;width:100%;height:2.2em}
 .home-hours{margin-bottom:1em}
 .park-hours{overflow-x:auto;gap:.35em;scroll-snap-type:x proximity;padding:.5em 0;scrollbar-width:thin;scrollbar-color:var(--park-edge) transparent}
 .park .park-hours button{flex:0 0 4em;padding:.4em 0;display:grid;justify-items:center;gap:.25em;scroll-snap-align:start}
@@ -38,11 +91,7 @@
 @media(max-width:670px){
  .home-fold summary{gap:.45em;font-size:14px;min-height:48px}
  .room-fold summary{grid-template-columns:1fr 5.8em 4.4em auto}
- .room-scale{padding-block:1em}
- .room-data svg{height:125px}
- .room-data .motion svg{height:2.2em}
  .room-data figure{font-size:13px;padding:.6em .8em}
-
  .room-axis{font-size:11px}
  .room-title{font-size:14px;margin:3px 0}
  .room-title label{gap:4px}
@@ -62,3 +111,8 @@
 .thermostat-key .heat-key:before{border-top:7px solid var(--park-heat);border-radius:2px}
 @media(max-width:670px){.thermostat-key{font-size:12px;gap:.4em .8em}}
 .room-data .history-source{display:block;margin:.6em 0;opacity:.8;font-size:.8em}
+.home-summary{margin:.3em 0 .85em;line-height:1.45}
+.home-summary b{font:1.28em Georgia,serif}
+.home-summary div{margin-top:.35em;color:var(--park-muted);font-size:.94em}
+.home-summary strong,.humidity-band{color:var(--park-humidity)}
+.room-fold summary span:is([data-band=below],[data-band=above]){background:var(--park-accent-wash);border-radius:.5em;padding:.22em .36em;font-weight:680}

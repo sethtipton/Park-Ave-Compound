@@ -7,6 +7,7 @@ type Meter={count:number,mapped:boolean,value:number|null}
 type HomeReport={
   history:{seen:number,connected:number,failed:number}
   rooms:{name:string,f:number|null,rh:number|null,paired:number|null,first:boolean,battery:number|null,minutes:number|null}[]
+  comfort?:{advice:{names:string[],side:string,tip:string}[]}
   spread?:number|null,leak?:{count:number,wet:number,unknown:number},power?:Meter,energy?:Meter
 }
 type Outlook={possibleGap?:number|null,next:number,rooms:{name:string,days:number,expected:number,low:number,high:number,estimate:number|null,pairs:number}[],
@@ -44,15 +45,13 @@ export function useHealth(){
   },[])
   const stale=status===null||!!status&&Date.now()-status.at>180000
   const quiet=!!status&&Date.now()<status.quietUntil
-  const notices=status?.active.filter(a=>!quiet||a.level!=='routine')??[]
-  const watchdog=status&&(!status.watch||Date.now()-status.watch.at>180000?'Independent check overdue':status.watch.issues[0])
-  const headline=stale?'Nexus checks are overdue. Home status is unconfirmed.':notices[0]?.message||watchdog||undefined
+  const headline=status?.active.find(a=>a.level!=='routine')?.message
   return {status,stale,quiet,headline}
 }
 
 export function NexusHealth({health}:{health:ReturnType<typeof useHealth>}){
   const {status:s,stale,quiet}=health
-  if(!s)return <p role="status">{stale?'Nexus monitor unavailable.':'Checking home health…'}</p>
+  if(!s)return <p role="status">{stale?'Home readings haven’t updated recently.':'Checking home health…'}</p>
   const c=s.counts,n=s.notifications
   const checked=s.watch&&Date.now()-s.watch.at<=180000?s.watch:null
   return <div className="nexus-health">
@@ -60,10 +59,10 @@ export function NexusHealth({health}:{health:ReturnType<typeof useHealth>}){
     <small>{stale||!s.connected?'Last contact with Home Assistant':'Checked'} · {s.lastOK?stamp(s.lastOK):'Unconfirmed'}</small>
     {(stale||!s.connected)&&<p role="status">Device readings may be out of date.</p>}
     {s.active.map((a,i)=><div className={'nexus-alert '+a.level} key={i}>{a.message}<small>Since {stamp(a.started)}</small></div>)}
-    {quiet&&<p>Routine notices stay here until {stamp(s.quietUntil)}. Higher priority alerts appear on the main screen.</p>}
+    {quiet&&<p>Routine notices stay here. Important alerts appear on the main screen.</p>}
     {s.voyager===null&&<p>Voyager history unavailable or delayed. Live checks continue.</p>}
     <details className="home-fold">
-      <summary><b>Nexus systems</b><span>{!checked?'Check overdue':checked.issues.length?checked.issues.length+' to review':'Checks passed'}</span></summary>
+      <summary><b>System checks</b><span>{!checked?'Check overdue':checked.issues.length?checked.issues.length+' to review':'Checks passed'}</span></summary>
       {checked?<><small>Independent check · {stamp(checked.at)}</small>
         {checked.issues.map(issue=><p className="nexus-alert attention" key={issue}>{issue}</p>)}
         <p>Checks the monitor, local history, Voyager collector and database, Home Assistant connection and model availability.</p>
@@ -122,7 +121,7 @@ function meter(m:Meter,unit:string){
 export function HomeIntelligence({health}:{health:ReturnType<typeof useHealth>}){
   const {status:s,stale}=health
   const h=s?.home
-  if(!s||!h||stale)return <p>Home insights unavailable until the next check.</p>
+  if(!s||!h||stale)return null
   const {rooms,history,leak,power,energy,spread}=h
   const {heat,gap}=s.voyager&&Date.now()-s.voyager.heartbeat<180000?s.voyager:{}
   const first=rooms.find(r=>r.first)
@@ -130,6 +129,7 @@ export function HomeIntelligence({health}:{health:ReturnType<typeof useHealth>})
   return <details className="home-fold home-insights">
     <summary><b>Home insights</b><span>{label}</span></summary>
     {!s.connected?<p>Home Assistant is unreachable. Live readings are unconfirmed.</p>:<>
+      {h.comfort?.advice.map(a=><p key={a.side}>{a.names.join(', ')} · {a.side} the preferred humidity range. {a.tip}</p>)}
       {gap&&<p className="room-gap">{gap.warm} read at least {gap.degrees}°F warmer than {gap.cool} for the past hour.</p>}
       <div className="room-readings">{rooms.map(r=><div key={r.name}>
         <b>{r.name}</b><strong>{r.f==null?'—':r.f.toFixed(1)+'°F'} · {r.rh==null?'—':r.rh+'%'}</strong>

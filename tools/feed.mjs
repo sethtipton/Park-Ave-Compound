@@ -46,10 +46,10 @@ export function feed({url,token,sensors,rooms=[],thermostats=[],discoverMedia,ho
       snapshot.hourly=hourlyRows(forecast,states.get(source).a??{})
       snapshot.forecastAt=received
     }
-    if(rooms.length&&status==='Live')snapshot.rooms=rooms.map(({id,room,label})=>{
+    if(rooms.length&&status==='Live')snapshot.rooms=rooms.map(({id,room,label,bedroom})=>{
       const current=states.get(id)
       const unit=current?.a?.unit_of_measurement
-      return {room,label,value:numeric(current?.s,label),unit:typeof unit==='string'?unit:''}
+      return {room,label,...(bedroom?{bedroom:true}:{}),value:numeric(current?.s,label),unit:typeof unit==='string'?unit:''}
     })
     if(thermostats.length)snapshot.thermostats=thermostats.map(t=>
       thermostatReading(t,status==='Live'?states.get(t.id):undefined))

@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import type {Hour} from './activityWeather'
+import {Wear,Chance,chanceText} from './ForecastExtras'
 import {hour} from './weatherNote'
 
 const zone='America/New_York'
@@ -41,6 +42,7 @@ function Trend({rows}:{rows:Hour[]}){
     <defs><linearGradient id="forecast-fill" x2="0" y2="1"><stop stopColor="var(--park-temperature)" stopOpacity=".24"/><stop offset="1" stopColor="var(--park-temperature)" stopOpacity="0"/></linearGradient></defs>
     {marks.map(i=><path key={i} d={'M'+x(i)+' 21V94'} stroke="var(--park-grid)" strokeDasharray="2 4"/>)}
     {path.indexOf('M',1)<0&&<path d={path+'L328 96H24Z'} fill="url(#forecast-fill)"/>}
+    <Chance rows={rows} start={points[0].at} end={points.at(-1)!.at} left={24} right={328} base={94} height={39}/>
     <path d={path} stroke="var(--park-accent)" strokeWidth="2.4" strokeLinejoin="round" fill="none"/>
     {marks.map(i=><g key={i} textAnchor="middle" transform={'translate('+x(i)+' 0)'}>
       <circle cy={y(i)} r="4" stroke="var(--park-accent)" strokeWidth="2" fill="var(--park-surface)"/>
@@ -67,6 +69,7 @@ export function Forecast({forecast,now,current,condition,close,sources}:{sources
       <div className="forecast-days" role="group" aria-label="Forecast day">
         {days.map(d=><button key={d} aria-pressed={active===d} onClick={()=>select(d)}>{d===today?'Today':d.split(',')[0]} <span>{d.split(', ')[1]}</span></button>)}
       </div>
+      <Wear hours={rows}/>
       <div className={temps.length<2?"forecast-content brief-forecast":"forecast-content"} key={active}>
         <div className="forecast-plot">
           {!!temps.length&&<div className="forecast-range">
@@ -74,7 +77,9 @@ export function Forecast({forecast,now,current,condition,close,sources}:{sources
             <strong>{Math.min(...temps)}°{Math.min(...temps)!==Math.max(...temps)?' – '+Math.max(...temps)+'°':''}F</strong>
             <span>{hour.format(rows[0].at)}{rows.length>1?' – '+hour.format(rows[rows.length-1].at):''}</span>
           </div>}
-          <Trend rows={rows}/></div>
+          <Trend rows={rows}/>
+          {wet&&<div className="rain-key">{chanceText(rows)}</div>}
+          </div>
         <div className={'forecast-list'+(wet?' with-rain':'')} tabIndex={0} role="region" aria-label={'Forecast by hour for '+active}>
           <div className="forecast-row forecast-key"><span>Time</span><span>Outlook</span><span>Temp</span>{wet&&<span>Precip.</span>}<span>Wind</span></div>
           {rows.map(h=><div className="forecast-row" key={h.at}>

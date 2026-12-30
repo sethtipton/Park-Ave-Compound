@@ -7,6 +7,7 @@ import type {Snapshot} from './display'
 
 import {date,hour,note} from './weatherNote'
 
+import {Wear,Chance,chanceText} from './ForecastExtras'
 import {Forecast} from './Forecast'
 export function DayWeather({snapshot:s}:{snapshot:Snapshot}){
   const card=useRef<HTMLElement>(null)
@@ -47,12 +48,15 @@ export function DayWeather({snapshot:s}:{snapshot:Snapshot}){
   const path=pts.map((p,i)=>(!i||p.at-pts[i-1].at>3600000?'M':'L')+x(i)+' '+y(i)).join(' ')
   const overnight=pts.length>1&&date.format(end)!==date.format(now)
   const condition=s.weather?.condition??''
+  const summary=note(hours,condition,now)
+  const chance=chanceText(hours)
   return <section ref={card} className="day-weather" aria-label="Weather at home">
     <div><strong>{live?current+'°F':'—'}</strong><span>{condition.replaceAll('-',' ')||'Outside'}</span>{overnight&&<em>Into {date.format(end)}</em>}</div>
 
     {pts.length>1&&<svg viewBox="0 0 308 86" role="img" aria-label={pts.map((p,i)=>(i||!live?hour.format(p.at):'Now')+' '+values[i]+'°F').join(', ')}>
       <defs><linearGradient id="day-line"><stop stopColor="var(--park-temperature)"/><stop offset="1" stopColor="var(--park-humidity)"/></linearGradient></defs>
       <path d="M19 42H289" stroke="var(--park-edge)" strokeDasharray="2 5"/>
+      <Chance rows={hours} start={pts[0].at} end={end} left={19} right={289} base={65} height={25}/>
       <path d={path} stroke="url(#day-line)" strokeWidth="2.6" fill="none" strokeLinejoin="round"/>
       {marks.map((i,j)=><g className={j===0||j===marks.length-1||j===Math.floor(marks.length/2)&&x(i)>92&&x(i)<215?'major-tick':'minor-tick'} key={i} transform={'translate('+x(i)+' 0)'} fill="currentColor" textAnchor="middle">
         <circle cy={y(i)} r="3.5" fill={i?'var(--park-humidity)':'var(--park-temperature)'} stroke="var(--park-surface)"/>
@@ -60,7 +64,9 @@ export function DayWeather({snapshot:s}:{snapshot:Snapshot}){
         <text y="82" fontSize="12">{!i&&live?'Now':hour.format(pts[i].at).replace(' ','')}</text>
       </g>)}
     </svg>}
-    <p>{note(hours,condition,now)}</p>
+    {chance&&<div className="rain-key">{chance}</div>}
+    <Wear hours={forecast.filter(h=>h.at<now+6*3600000)}/>
+    <p>{summary.split('. ')[0].replace(/\.?$/,'.')}</p>
     <button className="forecast-open" aria-expanded={expanded} aria-haspopup="dialog" aria-label="Expand hourly forecast" onClick={()=>reveal(true)}/>
     {createPortal(<dialog ref={panel} className="forecast-detail" aria-label="Hourly forecast" onCancel={e=>{e.preventDefault();reveal(false)}}
       onClick={e=>{if(e.target===panel.current)reveal(false)}}>

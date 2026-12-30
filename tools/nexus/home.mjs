@@ -1,3 +1,4 @@
+import {comfort} from './comfort.mjs'
 // Derive coverage from existing polls. A missing minute says nothing about device uptime.
 const minute=60000
 export function homeReport(db,input,{rooms,rules},now){
@@ -42,7 +43,7 @@ export function homeReport(db,input,{rooms,rules},now){
     return {count:candidates.length,mapped:!!id,value:reading(selected,units,15)}
   }
   const temps=climate.flatMap(r=>r.f==null?[]:[r.f])
-  return {history,rooms:climate,spread:temps.length>=2?+(Math.max(...temps)-Math.min(...temps)).toFixed(1):null,
+  return {history,rooms:climate,comfort:comfort(climate),spread:temps.length>=2?+(Math.max(...temps)-Math.min(...temps)).toFixed(1):null,
     leak:{count:leaks.length,wet,unknown:leaks.length-wet-clear},
     power:meter('power',rules.powerEntity,{W:x=>x,kW:x=>x*1000}),
     energy:meter('energy',rules.energyEntity,{Wh:x=>x/1000,kWh:x=>x})}

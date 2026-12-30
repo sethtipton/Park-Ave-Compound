@@ -57,7 +57,8 @@ test('Nexus uses reports, persistence, exclusions and bounded storage',t=>{
   states[1].state='70'
   states[4].state='12'
   assert.equal(run(0).active.length,2)
-  assert.equal(run(1,undefined,{ignore:['sensor.bat'],humidityMinutes:1}).active.length,2)
+  // Even a legacy threshold override cannot turn comfort advice into an alert.
+  assert.equal(run(1,undefined,{ignore:['sensor.bat'],humidityMinutes:1}).active.length,1)
   run(91*1440)
   assert.equal(db.prepare('SELECT count(*) n FROM observations').get().n,1)
 })
@@ -67,4 +68,11 @@ test('Nexus refuses external origins, nonlocal endpoints and dashboard writes',(
   const req={headers:{host:'127.0.0.1:4478','x-park-view':'health'},socket:{remoteAddress:'127.0.0.1'}}
   health({...req,method:'POST'},res)
   health({...req,method:'GET',headers:{...req.headers,origin:'https://example.org'}},res)
+})
+test('sustained humidity never raises a notice, even with legacy rules',t=>{
+  const {run,states}=fixture(t)
+  for(let i=0;i<300;i++){
+    states[1].state=i<150?'75':'30'
+    assert.deepEqual(run(i,undefined,{humidityMinutes:1,humidityPercent:65}).active,[])
+  }
 })

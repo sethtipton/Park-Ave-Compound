@@ -30,7 +30,7 @@ export function Icon({name}:{name:keyof typeof paths}){
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={paths[name]}/></svg>
 }
 
-export function Clock({zone}:{zone:string}){
+export function Clock({zone,children}:{zone:string,children?:React.ReactNode}){
   const [now,set]=useState(()=>new Date())
   useEffect(()=>{
     let timer:number
@@ -45,7 +45,7 @@ export function Clock({zone}:{zone:string}){
   },[])
   const [time,period]=now.toLocaleTimeString('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit'}).split(/\s/)
   return <div className="clock"><time>{time}<small>{period}</small></time>
-    <div>{now.toLocaleDateString('en-US',{timeZone:zone,weekday:'long',month:'long',day:'numeric'})}</div>
+    <div>{now.toLocaleDateString('en-US',{timeZone:zone,weekday:'long',month:'long',day:'numeric'})}{children}</div>
   </div>
 }
 
@@ -65,7 +65,7 @@ export function Fullscreen({label=false}:{label?:boolean}){
   }}><Icon name={full?'shrink':'expand'}/>{label&&<span>{title}</span>}</button>
 }
 
-export type RoomReading={room:string,label:string,unit:string,value:number|null}
+export type RoomReading={room:string,bedroom?:boolean,label:string,unit:string,value:number|null}
 export type ThermostatReading={name:string,available:boolean,unit?:string,mode?:string,action?:string,fan?:string,
   current_temperature?:number,temperature?:number,target_temp_low?:number,target_temp_high?:number,current_humidity?:number}
 export type Snapshot={mediaOn?:boolean,night?:boolean,thermostats?:ThermostatReading[],rooms?:RoomReading[],hourly?:import('./activityWeather').Hour[],forecastAt?:number,status:string, rows:Reading[], weather?:import('./weather').Observation}

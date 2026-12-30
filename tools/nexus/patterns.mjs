@@ -1,3 +1,4 @@
+import {preferred} from './comfort.mjs'
 // Recurrence is counted across Eastern dates, never across individual polls.
 const local=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'})
 const day=86400000
@@ -53,8 +54,9 @@ export function patterns(db,{rooms,thermostats,rules},at=Date.now()){
     for(const sign of [-1,1])recurring('temp'+i,v=>v*sign>=3,
       name+' averaged at least 3°F '+(sign<0?'cooler':'warmer')+' than the other reporting rooms',
       'Compare the sensor placement and room airflow during this period.')
-    const limit=rules.humidityPercent??65
-    recurring('hum'+i,v=>v>=limit,name+' humidity averaged at least '+limit+'%',
+    recurring('hum'+i,v=>v<preferred[0],name+' humidity averaged below '+preferred[0]+'%',
+      'Compare the pattern with heating and humidifier use.')
+    recurring('hum'+i,v=>v>preferred[1],name+' humidity averaged above '+preferred[1]+'%',
       'Check whether the timing coincides with showers, cooking or humidifier use.')
   }
   for(const {id,name} of thermostats)recurring(id,v=>v>=.6,name+' requested heat in at least 60% of samples',

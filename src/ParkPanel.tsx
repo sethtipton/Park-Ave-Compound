@@ -1,12 +1,16 @@
+import {Buddy,Picture} from './Illustrations'
+import {activity,categories,preference,remember} from './activities'
+import {Almanac,Moon} from './Almanac'
+import './family.css'
 import {Media} from './Media'
 import {EventRow,type Entry} from './ParkCalendar'
 import {overlapsBusy} from './planning'
-import {StoryButton} from './ParkControls'
 import {Clock} from './display'
 import {DayWeather} from './DayWeather'
 import {overview,NextUp,FamilyWindow} from './DayAhead'
-import {NightDigest,HomeIntelligence,NexusHealth,useHealth} from './NexusHealth'
+import {NightDigest,HomeIntelligence,useHealth} from './NexusHealth'
 import {Rooms,Hourly} from './RoomHistory'
+import {floorReadings} from './floorReadings'
 import {Priorities,Upcoming,Profile,profileColors,useSchedule,SchedulePanel,useTips} from './ParkCalendar'
 import {useEffect,useState,type ReactNode} from 'react'
 import {Icon,type Snapshot,type ThermostatReading} from './display'
@@ -74,7 +78,7 @@ function FoldCard({id,label,icon,children}:{id:string,label:string,icon:'calenda
   </div>
 }
 
-export function ParkPanel({snapshot,theme,timeFirst}:{snapshot:Snapshot,theme:string,timeFirst:boolean}){
+export function ParkPanel({snapshot,timeFirst,site}:{snapshot:Snapshot,timeFirst:boolean,site?:import('./sun').Solar}){
   const {root,open,setOpen}=usePanel<HTMLDivElement>()
   const [panel,pick]=useState('Home')
   const [target,showTarget]=useState<{person:string,event:Entry}>()
@@ -111,38 +115,53 @@ export function ParkPanel({snapshot,theme,timeFirst}:{snapshot:Snapshot,theme:st
   const [now,tick]=useState(Date.now)
   useEffect(()=>{const timer=setInterval(()=>tick(Date.now()),30000);return ()=>clearInterval(timer)},[])
   const data=overview(schedule,profiles,now)
-  const house=rows.filter(r=>!r.label.startsWith('Outside')&&r.unit)
-    .map(r=>r.label==='Humidity'?String(Number(r.value))+(r.unit??'')+' humidity':r.label+' '+r.value+r.unit).join(' · ')
+  const [,refreshLabels]=useState(0)
+  const [labelError,showError]=useState(false)
+  const nextUp=schedule.data&&profiles.length>0?<NextUp now={now} data={data} timeFirst={timeFirst} open={(name,event)=>{
+    showError(false)
+    showTarget(event?{person:name,event}:undefined)
+    pick(event?'Event':name);setOpen(true)
+  }}/>:null
+  const floors=floorReadings(snapshot)
   function control(name:string){
     return {'aria-expanded':open&&panel===name,'aria-controls':open&&panel===name?'park-sheet':undefined,
       onClick:()=>{pick(name);setOpen(!open||panel!==name)}}
   }
-  const header=(at?:number)=><header><h2 style={{color:profileColors[profiles.indexOf(panel)]}}>{panel==='Media'?'Media':panel==='Event'?target?.person+' · Event':panel==='Home'?'At home':panel==='Calendar'?'Family Calendar':panel==='Briefing'?'Family briefing':panel+'’s day'}</h2>
+  const header=(at?:number)=><header><h2 style={{color:profileColors[profiles.indexOf(panel)]}}>{panel==='Media'?'Media':panel==='Event'?target?.person+' · Event':panel==='Home'?'At home':panel==='Calendar'?'Family Calendar':panel==='Date'?'Today’s almanac':panel==='Briefing'?'Family briefing':panel+'’s day'}</h2>
         {at!=null&&<span className="calendar-stamp">Updated {new Date(at).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})} <span>· Eastern time</span></span>}
         <button aria-label="Close panel" onClick={()=>setOpen(false)}><Icon name="close"/></button></header>
   return <div className="park-layout">
     <div className="identity">
-      <Clock zone="America/New_York"/>
+      <Clock zone="America/New_York"><button className="moon-button" aria-label="Explore today’s moon and history" {...control('Date')}><Moon now={now}/></button></Clock>
       <FoldCard id="upcoming" label="Upcoming" icon="calendar">
-      {schedule.data&&profiles.length>0?<NextUp data={data} timeFirst={timeFirst} open={(name,event)=>{
-        showTarget(event?{person:name,event}:undefined)
-        pick(event?'Event':name);setOpen(true)
-      }}/>:<div className="fold-message">{schedule.status||'Loading calendars…'}</div>}
+      {nextUp??<div className="fold-message">{schedule.status||'Loading calendars…'}</div>}
       </FoldCard>
       <FoldCard id="weather" label="Weather" icon="day"><DayWeather snapshot={snapshot}/></FoldCard>
     </div>
     <div className="park" ref={root} onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
     {profiles.map((name,index)=><Profile key={name} name={name} index={index} active={open&&panel===name}
-      header={header} snapshot={snapshot}/>)}
+      header={header} snapshot={snapshot} family={{schedule,profiles,colors:profileColors}}/>)}
     {open&&!profiles.includes(panel)&&<section className="park-sheet" id="park-sheet" key={panel} aria-label={panel}>
       {header(panel==='Calendar'?schedule.data?.at:undefined)}
       <div className="park-sheet-body">
+        {panel==='Date'&&<Almanac now={now} site={site}/>}
         {panel==='Media'&&<Media/>}
         {panel==='Event'&&target&&<>
           {current?<EventRow key={JSON.stringify([target.person,current.start,current.title])} event={current}
             day={schedule.days[0]} sources={schedule.sources} snapshot={snapshot}
             conflict={schedule.events.some(e=>overlapsBusy(current,e,schedule.sources))} expanded/>
             :<p>This event is no longer listed.</p>}
+          {current&&<label className="category-picker">
+            <Picture kind={preference(target.person,current.title)||activity(current.title,data.isCommunity(current))}/>
+            <span>Activity for this title<small>Remember for {target.person} on this screen</small></span>
+            <select value={preference(target.person,current.title)} onChange={e=>{
+              showError(!remember(target.person,current.title,e.target.value));refreshLabels(n=>n+1)
+            }}>
+              <option value="">Auto · {activity(current.title,data.isCommunity(current))}</option>
+              {categories.map(k=><option key={k}>{k}</option>)}
+            </select>
+          </label>}
+          {labelError&&<p>Couldn’t save the activity on this screen.</p>}
           <button className="event-profile" onClick={()=>pick(target.person)}>View {target.person}’s calendar</button>
         </>}
         {panel==='Home'&&<>
@@ -152,20 +171,18 @@ export function ParkPanel({snapshot,theme,timeFirst}:{snapshot:Snapshot,theme:st
           <details className="home-fold"><summary><b>Weather</b><span>{conditions||'Unavailable'}</span></summary>
             <Hourly snapshot={snapshot}/>
           </details>
-          <a className="glass-link" href="/glass-lab">Glass Lab ↗</a>
         </>}
         {panel==='Briefing'&&<div className="family-brief">
-          <FamilyWindow data={data} s={schedule} now={now} snapshot={snapshot}/>
-          <details className="home-fold briefing-status"><summary><b>Data status</b><span>Home, weather &amp; calendar</span></summary>
-          <p>{advice}</p>
-          <small>{brief.text&&!brief.status?'Nexus':'Home Assistant'}{stamp&&' · '+stamp}</small>
+          <FamilyWindow tip={brief.text&&!brief.status?brief.text:undefined} data={data} s={schedule} now={now} snapshot={snapshot}/>
+          <details className="home-fold briefing-status"><summary><b>More about today</b><span>Home, weather &amp; calendar</span></summary>
+          {(!brief.text||brief.status)&&<p>{advice}</p>}
+          <small>{brief.text&&!brief.status?'Family assistant':'Home readings'}{stamp&&' · '+stamp}</small>
           <details className="home-fold daily-digest">
             <summary><b>Daily digest</b><span>{schedule.summary}</span></summary>
             <NightDigest health={health}/>
             <b>Coming up</b>
             <Priorities s={schedule} snapshot={snapshot} compact/>
           </details>
-          <NexusHealth health={health}/>
           <details className="home-fold"><summary><b>Indoors</b><span>{indoorRange||snapshot.status}</span></summary>
             <Rooms snapshot={snapshot}/>
           </details>
@@ -177,25 +194,30 @@ export function ParkPanel({snapshot,theme,timeFirst}:{snapshot:Snapshot,theme:st
           </details>
           </details>
         </div>}
-        {panel==='Calendar'&&<SchedulePanel snapshot={snapshot} schedule={schedule} tips={tips}/>}
+        {panel==='Calendar'&&<SchedulePanel familyNext={nextUp} snapshot={snapshot} schedule={schedule} tips={tips}/>}
       </div>
     </section>}
-    {!open&&<StoryButton theme={theme} ambient/>}
     <div className="park-bar">
       {!open&&<button className={health.headline?"brief-strip nexus-notice":"brief-strip"} {...control('Briefing')} aria-label={'Family briefing. '+(health.headline||data.highlight||advice)}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M3 17h18M6 21h12M6.5 17a5.5 5.5 0 0 1 11 0M12 4v3M3.5 8l2 2M20.5 8l-2 2M1 14h2M21 14h2"/>
         </svg>
-        <strong>{health.headline?'Nexus alert':'Family briefing'}</strong><span aria-live="polite">{health.headline||data.highlight||advice}</span>
+        <strong>{health.headline?'Check home':'Family briefing'}</strong><span aria-live="polite">{health.headline||data.highlight||advice}</span>
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="m3 12 6-6 6 6"/></svg>
       </button>}
       <div className="park-shared">
-        <button {...control('Home')}><Icon name="house"/><span><b>Home</b><small>{house||snapshot.status}</small></span></button>
+        <button {...control('Home')}><Icon name="house"/><span className="floor-summary"><b>Home</b>
+          {live?floors.map(({name,temp,rh},i)=><small key={name} aria-label={[name,temp==null?'unavailable':Math.round(temp)+' degrees',rh==null?'':Math.round(rh)+'% humidity'].join(' ')}>
+            <em>{i?'2nd':'1st'} floor</em>
+            <strong>{temp==null?'—':Math.round(temp)+'°'}</strong>
+            {rh!=null&&<i>{Math.round(rh)}%</i>}
+          </small>):<small>{snapshot.status}</small>}
+        </span></button>
         <button {...control('Calendar')}><Icon name="calendar"/><span><b>Family calendar</b><small>{schedule.summary}</small></span></button>
       </div>
       <div className="park-people" role="group" aria-label="Personal profiles">
         {profiles.map((name,index)=><button key={name} {...control(name)}>
-          <span style={{backgroundColor:profileColors[index]}} aria-hidden="true">{name[0]}</span><b>{name}</b>
+          <span style={{color:profileColors[index]}} aria-hidden="true"><Buddy index={index}/></span><b>{name}</b>
         </button>)}
         {snapshot.mediaOn&&<button className="media-tab" {...control('Media')}><span aria-hidden="true">▶</span><b>Media</b></button>}
       </div>

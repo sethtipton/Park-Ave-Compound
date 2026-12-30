@@ -1,7 +1,7 @@
 /* Private 447 display. Keep the center of the frame open for the house. */
-:root[data-park-scheme]{--wall-gap:clamp(10px,1.55vw,26px);--wall-hit:clamp(46px,6.7vw,96px);--story-size:clamp(34px,4.6vw,64px)}
+:root[data-park-scheme]{--wall-gap:clamp(10px,1.55vw,26px);--wall-hit:clamp(46px,6.7vw,96px)}
 :root[data-park-scheme] .park-layout .identity{
- display:grid;grid-template-rows:max-content minmax(0,1fr);gap:var(--wall-gap);
+ display:grid;grid-template-rows:max-content minmax(0,max-content);align-content:start;gap:var(--wall-gap);
  grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)
 }
 :root[data-park-scheme] .clock{margin:0}
@@ -37,7 +37,6 @@
 :root[data-park-scheme] .scene-icons button{display:flex;flex:1 0 76px;flex-direction:column;gap:5px;line-height:1.12;padding:6px 4px;white-space:normal;border-radius:14px;font-size:12px;min-height:66px}
 .scene-icons button svg{width:25px;height:25px}
 .scene-caption{font-size:14px;color:var(--park-muted)}
-.scene-caption button{color:var(--park-teal)}
 :root[data-park-scheme] .explore .tools .dock label.compact-choice{min-width:0}
 :root[data-park-scheme] .park-bar .brief-strip span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
 .horizon{color:var(--park-teal);font-weight:700;letter-spacing:.055em;font-size:.93em;margin:.8em 0}
@@ -60,9 +59,9 @@
  :root[data-park-scheme] .identity .day-weather p{grid-column:1/-1;font-size:1em;padding-top:.45em;margin-top:.3em;text-align:left}
  :root[data-park-scheme] .day-weather em{display:none}
  :root[data-park-scheme] .ambient nav{align-items:center;gap:clamp(5px,.92vw,14px)}
- :root[data-park-scheme] .ambient:has(.park) nav button{min-height:var(--wall-hit);height:var(--wall-hit);font-size:clamp(14px,2.25vw,34px)}
+ :root[data-park-scheme] .ambient:has(.park) nav>button{min-height:var(--wall-hit);height:var(--wall-hit);font-size:clamp(14px,2.25vw,34px)}
  :root[data-park-scheme] .ambient:has(.park) nav .full{width:var(--wall-hit)}
- :root[data-park-scheme] .ambient nav svg{width:clamp(20px,3.5vw,52px);height:auto}
+ :root[data-park-scheme] .ambient nav>button svg{width:clamp(20px,3.5vw,52px);height:auto}
 }
 @media(orientation:portrait) and (min-width:720px){
  :root[data-park-scheme]{--edge:clamp(30px,4vw,58px)}
@@ -82,7 +81,7 @@
  :root[data-park-scheme] .scene-icons button{flex-basis:14vw}
  :root[data-park-scheme] .scene-icons button svg{width:3vw;height:3vw}
  :root[data-park-scheme] .scene-caption{font-size:2.1vw}
- :root[data-park-scheme] .explore nav button{min-height:var(--wall-hit);font-size:2vw}
+ :root[data-park-scheme] .explore nav>button{min-height:var(--wall-hit);font-size:2vw}
  :root[data-park-scheme] .explore nav .full{width:var(--wall-hit)}
  :root[data-park-scheme] .explore .weather section{width:min(65vw,620px)}
  :root[data-park-scheme] .weather .wx-mode button{min-height:var(--wall-hit)}
@@ -116,7 +115,6 @@
  :root[data-park-scheme] .park-people button{min-height:46px}
 }
 @media(orientation:landscape){
- :root[data-park-scheme]{--story-size:clamp(34px,2.65vw,42px)}
  :root[data-park-scheme] .park-layout .identity{
    grid-template-columns:min(52%,clamp(330px,32vw,560px)) min(45%,clamp(290px,24vw,400px));
    justify-content:space-between
@@ -126,7 +124,8 @@
 }
 @media(max-height:620px) and (orientation:landscape){
  :root[data-park-scheme] .ambient .identity .day-weather{display:grid;grid-template-columns:1fr 2fr;gap:8px;align-items:center;padding:9px}
- :root[data-park-scheme] .day-weather p,:root[data-park-scheme] .day-weather em{display:none}
+ :root[data-park-scheme] .day-weather em{display:none}
+ :root[data-park-scheme] .ambient .identity .day-weather p{display:block;grid-column:1/-1;text-align:left}
  :root[data-park-scheme] .ambient .identity{gap:6px;grid-template-columns:min(52%,345px) min(45%,305px)}
  :root[data-park-scheme] .day-weather svg{max-height:52px;margin:0}
  :root[data-park-scheme] .park-layout .clock{min-height:54px}
@@ -187,19 +186,11 @@
 @media(max-width:360px),(max-height:540px){
  .next-up button{font-size:12px;min-height:39px}
 }
-.park button.story-ambient{
- display:flex;margin:0 0 var(--wall-gap) auto;
- background:var(--park-sheet);box-shadow:0 4px 14px var(--park-shadow);border:1px solid var(--park-edge);
- color:var(--park-accent);backdrop-filter:blur(12px)
-}
-.park button.story-ambient:hover{background:var(--park-raised)}
-.story-link svg,.dock .story-link svg{width:1.65em;height:1.65em}
-.story-link{gap:.5em}
 :root[data-park-scheme] .glass-root dialog.story-reader{width:min(92vw,34em);padding:0;border-radius:1.25em;border:1px solid var(--park-edge);color:var(--park-ink);background:var(--park-sheet);font:clamp(19px,2.65vw,38px)/1.5 Georgia,serif;text-align:left;text-shadow:none;backdrop-filter:blur(24px)}
 .story-reader[open]{display:flex;flex-direction:column;max-height:86dvh}
 .glass-root dialog.story-reader::backdrop{background:var(--park-scrim)}
 .story-reader header{padding:.8em 1em;display:flex;gap:.55em;align-items:center;border-bottom:1px solid var(--park-line);color:var(--park-accent)}
-.story-reader header svg,.dock .story-reader header svg{width:1.8em;flex:none}
+.story-reader header svg{width:1.8em;height:1.8em;flex:none}
 .story-reader header h2{font:600 1.35em/1.08 Georgia,serif;margin:0}
 :root[data-park-scheme] .story-reader header button{margin-left:auto;font:1.25em system-ui;min-width:var(--wall-hit);min-height:var(--wall-hit);background:var(--park-wash);color:var(--park-ink);padding:0}
 .story-reader article{overflow:auto;overscroll-behavior:contain;padding:.2em 1.25em .4em}
@@ -258,14 +249,6 @@
 .media-panel article>small{margin-top:.5em;text-transform:none}
 .park .event-profile{margin-top:1em}
 .park .park-detail{overflow-wrap:anywhere;white-space:pre-line}
-:root[data-park-scheme] .scene-caption{display:flex;align-items:center;justify-content:flex-end;gap:.7em}
-:root[data-park-scheme] .story-link,:root[data-park-scheme] .tools .dock .story-link{
- position:relative;padding:0;width:var(--story-size);height:var(--story-size);min-height:0;border-radius:50%;color:var(--park-accent)
-}
-.story-link::before{
- content:"";position:absolute;inset:min(0px,calc((var(--story-size) - 44px) / 2))
-}
-:root[data-park-scheme] .story-link svg{width:56%;height:56%}
 @media(min-width:760px) and (orientation:landscape) and (min-height:601px){
  .park .park-people button{flex-direction:column;gap:.25em;padding:.45em .1em}
 }
@@ -275,28 +258,31 @@
  .family-axis .rail-labels span:nth-child(even){display:none}
 }
 
-/* One glass surface per section, with independent disclosure controls. */
-.fold-card{display:flex;flex-direction:column;align-self:start;max-height:100%;min-width:0;pointer-events:auto;text-shadow:none;overflow:hidden}
+/* The row fits the taller card. Limit only the folded card to its header, excluding the adjustable glass border. */
+.fold-card{--fold-hit:44px;box-sizing:content-box;display:flex;flex-direction:column;min-height:0;max-height:100%;min-width:0;pointer-events:auto;text-shadow:none;overflow:hidden}
+.fold-card:has(.fold-body[inert]){max-height:var(--fold-hit)}
 .fold-toggle{
  display:flex;width:100%;justify-content:flex-start;padding:0 1em;gap:.55em;
- flex:none;min-height:44px;font:600 clamp(13px,.92vw,15px) system-ui;color:var(--park-ink)
+ flex:none;min-height:var(--fold-hit);font:600 clamp(13px,.92vw,15px) system-ui;color:var(--park-ink)
 }
 .fold-toggle:hover{background:var(--park-wash)}
 .fold-toggle:focus-visible{outline-offset:-4px}
 .fold-toggle svg{color:var(--park-accent);width:1.22em;height:1.22em}
 .fold-toggle svg:last-child{margin-left:auto;transform:rotate(90deg);color:var(--park-muted)}
 .fold-toggle[aria-expanded=true] svg:last-child{transform:rotate(-90deg)}
-.fold-body{display:grid;grid-template-rows:1fr;min-height:0}
-.fold-body>div{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fold-body{display:grid;grid-template-rows:1fr;min-height:0;flex-grow:1}
+.fold-body>div{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fold-body>div>*{flex:1 0 auto}
 .fold-body>div::before{content:'';display:block;margin-inline:1em;border-top:1px solid var(--park-line)}
 .fold-body[inert]{grid-template-rows:0fr;opacity:0}
 .fold-message{padding:1em;font:500 14px system-ui;color:var(--park-muted)}
 @media(prefers-reduced-motion:no-preference){
+ .fold-card{transition:max-height .32s cubic-bezier(.25,.8,.25,1)}
  .fold-body{transition:grid-template-rows .32s cubic-bezier(.25,.8,.25,1),opacity .23s ease}
  .fold-toggle svg:last-child{transition:transform .28s ease}
 }
 @media(orientation:portrait){
- .fold-toggle{font-size:14px;padding:0 .72em;gap:.44em;min-height:44px}
+ .fold-toggle{font-size:14px;padding:0 .72em;gap:.44em}
  .next-up button,.next-up[data-first=time] button{
    grid-template-columns:1.68em minmax(0,1fr) auto;grid-template-rows:auto auto;
    padding:.45em .65em;gap:.12em .42em;font-size:clamp(12px,3.38vw,16px);min-height:54px
@@ -326,7 +312,8 @@
 }
 @media(orientation:portrait) and (min-width:720px){
  .park-layout{--event-height:clamp(70px,9.6vw,139px)}
- .fold-toggle{font-size:clamp(17px,1.9vw,26px);min-height:clamp(46px,5.5vw,80px)}
+ .fold-card{--fold-hit:clamp(46px,5.5vw,80px)}
+ .fold-toggle{font-size:clamp(17px,1.9vw,26px)}
  .next-up button,.next-up[data-first=time] button{font-size:clamp(18px,2.5vw,36px);min-height:var(--event-height)}
  :root[data-park-scheme] .ambient .identity .day-weather{font-size:clamp(18px,2.35vw,34px);min-height:calc(4 * var(--event-height))}
 }
@@ -346,6 +333,22 @@
  :root[data-park-scheme] .identity .day-weather p{font-size:12px}
 }
 @media(orientation:landscape) and (max-height:540px){
- .fold-toggle{min-height:40px;font-size:13px}
+ .fold-card{--fold-hit:40px}
+ .fold-toggle{font-size:13px}
  .next-up button{min-height:36px}
+}
+
+/* Family Today uses the compact row layout even in the desktop sidebar. */
+.calendar-brief .next-up{margin-bottom:.7em;border-block:1px solid var(--park-line)}
+.calendar-brief .next-up button{padding:.55em .15em;min-height:48px;font-size:.95em;border-radius:0}
+.calendar-brief .next-up span{white-space:normal;overflow-wrap:anywhere}
+@media(orientation:landscape){
+ .calendar-brief .next-up button{grid-template-columns:1.85em minmax(0,1fr) auto;gap:.18em .5em}
+ .calendar-brief .next-up svg{grid-row:1/3;width:1.85em;height:1.85em}
+ .calendar-brief .next-up span{grid-area:2/2/3/-1;font-size:1em;line-height:1.25;color:var(--park-ink);font-weight:560}
+ .calendar-brief .next-up small{font-size:.83em}
+ .calendar-brief .next-up em{display:inline;margin-right:.35em}
+ .calendar-brief .next-up[data-first=time] button{grid-template-columns:minmax(0,1fr) auto}
+ .calendar-brief .next-up[data-first=time] small{border:0}
+ .calendar-brief .next-up[data-first=time] span{grid-column:1/-1}
 }

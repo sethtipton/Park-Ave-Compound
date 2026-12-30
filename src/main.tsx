@@ -22,7 +22,7 @@ import {useSeason,type Environment} from './season'
 import './style.css'
 import './park-theme.css'
 import './wall.css'
-import {SettingsButton,savedTiming,SceneRow} from './ParkControls'
+import {SettingsButton,savedTiming,SceneRow,StoryButton} from './ParkControls'
 import type {Timing} from './flight'
 import {parkScheme} from './parkDisplay'
 import {WeatherPanel} from './WeatherPanel'
@@ -389,8 +389,8 @@ function App() {
         if(!pan&&view.yard===null)autoView()
         setPan(!pan)
       }}><Icon name={pan?'pause':'play'}/></button>}
-      <Fullscreen label={dashboard}/>
-      <button className="switch" onClick={toggle}><Icon name={explore?'back':'compass'}/>{explore?'Ambient':'Explore'}</button>
+      {park?<StoryButton theme={theme}/>:<Fullscreen label={dashboard}/>}
+      <button className="switch" aria-label={park&&!explore?'Explore our home':undefined} onClick={toggle}><Icon name={explore?'back':'compass'}/>{explore?'Ambient':park?<>Explore<span className="explore-extra"> our home</span></>:'Explore'}</button>
       {park&&<SettingsButton timeFirst={timeFirst} changeRows={value=>{
         setTimeFirst(value)
         try{localStorage.setItem('park-ave.row',value?'time':'activity')}catch{}
@@ -436,7 +436,7 @@ function App() {
       }}/>}
       {!dashboard&&actions}
     </nav>
-    {!explore&&park&&<ParkPanel snapshot={snapshot} theme={theme} timeFirst={timeFirst}/>}
+    {!explore&&park&&<ParkPanel site={site.solar} snapshot={snapshot} timeFirst={timeFirst}/>}
     {!explore&&!park&&showReadings&&<Readings snapshot={snapshot} label={readingsLabel} explore={false}/>}
     {explore&&<div className="tools">
       <div className="guidance">{view.touring?'Tour playing · Drag or zoom to take control':'Drag to orbit · Pinch or scroll to zoom · Two fingers or right-drag to pan'}</div>
@@ -471,7 +471,7 @@ function App() {
             {options.map(label=><option key={label}>{label}</option>)}
           </select>
         </label>
-        {park&&<SceneRow theme={theme} names={choices} models={modes} mode={mode} pick={name=>{
+        {park&&<SceneRow names={choices} models={modes} mode={mode} pick={name=>{
           setMode(name);setPreview('')
           try{localStorage.setItem(modeKey,name)}catch{}
         }}/>}

@@ -1,0 +1,117 @@
+/* Pocket almanac */
+:root[data-park-scheme]{--moon-night:#14263e;--moon-light:#fff0bc}
+.park-layout .clock>div{display:flex;align-items:center;gap:.38em}
+.park-layout .moon-button{pointer-events:auto;width:var(--wall-hit);min-height:var(--wall-hit);padding:0;border-radius:50%;background:var(--park-shadow)}
+.moon-button:hover{background:var(--park-scrim)}
+.lunar-disk{width:100%;display:block}
+.moon-button .lunar-disk{width:86%}
+.almanac{padding-block:.4em 1.6em;line-height:1.55}
+.moon-sky{display:grid;grid-template-columns:20% 1fr;align-items:center;padding:.85em 1.1em;gap:1.2em;line-height:1.36;border-radius:1.3em;color:var(--park-overlay);
+ background:radial-gradient(circle at 17% 50%,#486481,transparent 42%),radial-gradient(1px 1px at 40% 56%,#fff9,transparent) 0 0 / 47px 61px,radial-gradient(1.5px 1.5px at 65% 35%,#fff6,transparent) 0 0 / 97px 53px,var(--moon-night)}
+.almanac h3{font:2.15em/1.1 Georgia,serif;margin:.28em 0 .4em;letter-spacing:-.03em}
+.moon-sky .lunar-disk{max-width:8em;margin:auto;filter:drop-shadow(0 .35em 1.4em #ffe8ad2b)}
+.park-sheet .moon-sky small{color:var(--moon-light);font:650 1em system-ui}
+.moon-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.3em;margin:1.2em 0 .3em}
+.park .moon-strip button{flex-direction:column;justify-content:start;white-space:normal;text-wrap:balance;line-height:1.2;padding:.65em .22em;font-size:.92em}
+.moon-strip .lunar-disk{width:min(80%,3.5em)}
+.park .moon-strip button[aria-pressed=true]{background:var(--park-inset);box-shadow:inset 0 0 0 2px var(--park-teal)}
+.park .moon-sky h3{margin:.18em 0 .22em}
+.park .almanac .moon-reset{white-space:normal;color:var(--park-teal);text-align:left;justify-content:flex-start;font:650 max(14px,.85em)/1.22 system-ui;padding:.12em .35em;min-height:clamp(44px,4vw,56px)}
+.date-pages{display:grid;grid-template-columns:1fr 1fr;gap:2em;margin:1em 0;padding:1.2em .5em;border-block:var(--rule)}
+.date-pages article{min-width:0;overflow-wrap:anywhere}
+.date-pages b{color:var(--park-accent)}
+.date-pages h3{text-wrap:balance}
+.day-riddle{background:color-mix(in srgb,var(--park-teal) 9%,transparent);padding:1em 1.2em;border-radius:1em}
+.day-riddle b,.day-riddle strong{color:var(--park-teal)}
+.park .day-riddle details{position:static;scroll-margin-block:.75em;margin:.7em 0 0;text-align:left;background:none;padding:0}
+.park .day-riddle summary{display:inline-flex;align-items:center;gap:.6em;cursor:pointer;text-shadow:none;min-height:clamp(44px,4vw,56px);padding:.1em .85em;border-radius:2em;font:650 max(14px,.83em)/1.2 system-ui;background:var(--park-teal);color:var(--park-on-accent);list-style:none}
+.day-riddle summary::-webkit-details-marker{display:none}
+.day-riddle details:not([open]) span:last-child,.day-riddle details[open] span:first-child{display:none}
+.day-riddle strong{display:block;margin-top:.45em;font-size:1.22em}
+.year-line{display:flex;gap:4px;margin-bottom:.7em}
+.year-line i{flex:1;height:.46em;border-radius:2px;background:var(--park-edge)}
+.year-line i[data-passed=true]{background:var(--park-teal)}
+@media(max-width:780px){
+ .moon-sky{gap:.75em;padding:.75em}
+ .moon-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .date-pages{grid-template-columns:1fr;gap:1.5em}
+ .almanac h3{font-size:1.65em}
+}
+/* Illustrated activity labels */
+.picture,.buddy{display:block;flex:none;width:1.5em;height:1.5em}
+.park .park-people span:has(.buddy){background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:none}
+.park-people .buddy{width:85%;height:85%}
+.park-layout .next-up i{font:650 .86em/1.2 system-ui;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+.park-layout .next-up b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.park-layout .next-up span{min-width:0}
+@media(orientation:landscape){
+ .identity .next-up button>i{grid-column:3;grid-row:2}
+ .identity .next-up[data-first=time] button>i{grid-column:3}
+ .identity .next-up :is(small,b,svg){grid-row:1/3}
+ .identity .next-up span{grid-row:1}
+}
+.calendar-brief .next-up button i{grid-column:2/-1;grid-row:3}
+.calendar-brief .next-up[data-first=time] button i{grid-column:1/-1}
+@media(orientation:portrait){
+ .identity .next-up button i{grid-column:2/-1;grid-row:3}
+ .identity .next-up[data-first=time] button i{grid-column:1/-1}
+ .identity .next-up button:has(i){padding-block:.34em}
+ .identity .next-up button:has(i) svg{grid-row:1/4}
+}
+@media(orientation:portrait) and (max-width:375px){
+ .park-layout .next-up button i{grid-column:1/-1}
+}
+.category-picker{display:flex;align-items:center;gap:.8em;padding:1em .3em;margin-bottom:.8em;border-block:var(--rule);flex-wrap:wrap}
+.category-picker svg{color:var(--park-teal)}
+.category-picker span{flex:1 1 10em}
+.category-picker small{display:block;color:var(--park-muted)}
+.category-picker select{font:inherit;min-height:var(--wall-hit);padding:.55em;color:var(--park-ink);background:var(--park-surface);border:var(--rule);border-radius:12px}
+/* Children’s calendar */
+.kids-day{margin-bottom:1em;line-height:1.28}
+.kid-heading,.kid-next,.routine-progress{display:flex;gap:.65em;align-items:center}
+.kid-heading{color:var(--person);font:1.28em Georgia,serif}
+.kid-heading .buddy{width:1.8em;height:1.8em}
+.kid-next{margin:.85em 0}
+.kid-next svg{width:2.45em;height:2.45em;padding:.38em;color:var(--person);background:color-mix(in srgb,currentColor 11%,transparent);border-radius:35%}
+.kid-next>div{line-height:1.5;overflow-wrap:anywhere}
+.kid-next strong{color:var(--person);font-weight:750}
+.kid-advice{padding:.95em 1em;line-height:1.45;border-radius:1em;background:color-mix(in srgb,var(--person) 8%,transparent)}
+.kid-advice b{color:var(--person);font-size:1.03em}
+.park .kid-advice p{margin:.2em 0 0}
+.park .kid-advice p:first-child{margin:0 0 .7em}
+.park .calendar-brief .assistant-credit{display:block;font:500 max(12px,.78em)/1.4 system-ui;letter-spacing:0;color:var(--park-muted);opacity:.85;margin:.65em 0 0;text-align:right}
+.routine-progress{margin:1em 0 .45em;color:var(--person);justify-content:space-between}
+.routine-progress span{display:flex;gap:.2em}
+.routine-progress svg{width:1.35em;height:1.35em;fill:none;stroke:var(--park-edge);stroke-linejoin:round;stroke-width:1.6}
+.routine-progress [data-earned=true]{stroke:var(--park-accent);fill:var(--park-sun)}
+.park .routine button{width:100%;gap:.75em;padding:.55em .35em;justify-content:start;min-height:max(48px,3em);border-radius:0;border-top:var(--rule);white-space:normal;text-align:left}
+.routine button>.picture{color:var(--person)}
+.routine button i{border:2px solid var(--person);border-radius:50%;margin-left:auto;width:1.55em;height:1.55em;display:grid;place-items:center;flex:none}
+.routine button[aria-pressed=true] i{background:var(--person);color:var(--park-on-accent)}
+.routine button i svg{width:1.15em;height:1.15em}
+.finish{color:var(--park-accent)}
+@media(prefers-reduced-motion:no-preference){
+ .finish,.routine button[aria-pressed=true] i{animation:cheer .44s ease}
+ @keyframes cheer{50%{transform:translateY(-.2em) scale(1.12)}}
+}
+.outfit,.outfit span,.rain-key{display:flex;align-items:center;gap:.35em}
+.outfit{flex-wrap:wrap;gap:.4em .75em;margin:.55em 0;font-weight:650;grid-column:1/-1;line-height:1.22}
+.outfit span{color:var(--park-teal);text-align:left}
+:root[data-park-scheme] .ambient .identity .day-weather .outfit svg.picture{width:1.3em;height:1.3em;margin:0}
+.rain-key{font-weight:600;font-size:.87em;color:var(--park-rain);grid-column:1/-1;line-height:1.28;text-align:left}
+.rain-key:before{content:'';background:currentColor;width:.5em;height:.8em;border-radius:2px;opacity:.65;flex:none}
+.forecast-plot .rain-key{justify-content:center;margin:.2em 0 .6em}
+@media(max-height:560px){.forecast-body{overflow-y:auto}.forecast-body>.outfit{font-size:13px}.forecast-content{flex-shrink:0}.forecast-detail .forecast-list{max-height:48dvh}}
+.display-settings .system-fold{position:static;text-align:left;background:none;--rule:1px solid var(--park-line);--gold:var(--park-accent);padding:0;margin-top:1em}
+.display-settings .system-fold>summary{font:600 1em system-ui;color:var(--park-teal);padding:.7em .1em;cursor:pointer}
+.display-settings .system-details{font-size:.9em;overflow-wrap:anywhere}
+.display-settings .system-details small{text-align:left}
+.switch .explore-extra{margin-left:-.25em}
+@media(max-width:850px){.switch .explore-extra{display:none}}
+@media(orientation:landscape){
+ .park-layout .moon-button{min-height:46px;width:46px}
+}
+.display-settings .system-details .home-fold{position:static;text-align:left;padding:0;border-top:var(--rule);background:transparent}
+.display-settings .system-details summary{white-space:normal;justify-content:space-between;gap:.5em;line-height:1.3;padding:.6em 0}
+.display-settings .system-details .home-fold summary span{font:inherit;font-size:.85em;white-space:normal}
+.display-settings .system-details .nexus-health{font-size:.95em;text-align:left}
